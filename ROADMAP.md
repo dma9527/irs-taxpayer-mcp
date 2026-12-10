@@ -1,10 +1,10 @@
 # irs-taxpayer-mcp Roadmap
 
-_Last updated: 2026-11-23._
+_Last updated: 2026-12-10._
 
 ## Current Baseline
 
-Version 1.3.0 is a privacy-first deterministic TY2024 through TY2026 estimation and planning engine with 45 MCP tools plus direct no-model local onboarding. It is not tax preparation or filing software.
+Version 1.3.1 is a privacy-first deterministic TY2024 through TY2026 estimation and planning engine with 45 MCP tools plus direct no-model local onboarding. It is not tax preparation or filing software.
 
 ### P0 accuracy and transport work completed
 
@@ -104,7 +104,7 @@ Plan and evidence: [docs/TY2026_READINESS_PLAN.md](docs/TY2026_READINESS_PLAN.md
 - [x] 2026-11-19 review fixes: per-spouse Social Security wage base for SE tax and FICA, Schedule C QBI adjustments, Uniform Lifetime RMD table and SECURE 2.0 start age, Schedule SE $400 floor.
 - [x] State Social Security and retirement-income treatment from state sources (12 states subtract Social Security; IL subtracts retirement distributions), fail closed elsewhere.
 - [x] California TY2026 exemption credit with the AGI phase-out (2025 thresholds as a lower bound until the 2026 Form 540 instructions).
-- [x] Apply the Form 1040 Tax Table below $100,000 taxable income, checked row by row against the official table (`scripts/sources/check_tax_table.py`; rerun when the 2026 table publishes).
+- [x] Apply the Form 1040 Tax Table below $100,000 taxable income, checked row by row against the official table (`scripts/sources/check_tax_table.py`; all 2,062 rows of the 2025 and 2026 tables match, 2026 checked on 2026-12-10).
 - [x] Declare Social Security treatment for KS, MS, and NE and retirement-distribution treatment for IN, KS, KY, MS, NC, NE, OH, PA, and VA from state sources.
 - [ ] Model the remaining state retirement rules: GA (age 62 and 65 exclusions), MI (birth-year tiers), NJ and MA (IRA basis and the NJ exclusion), MN, ND, and RI (Social Security and retirement), and a per-spouse split for the KY joint exclusion.
 
@@ -130,7 +130,7 @@ Plan and evidence: [docs/TY2026_READINESS_PLAN.md](docs/TY2026_READINESS_PLAN.md
 
 - [ ] Build IRS publication and worksheet fixtures for every supported path.
 - [ ] Add golden returns that reconcile every form line and worksheet intermediate.
-- [🔄] Add differential checks against independent tax engines using non-sensitive synthetic cases. Federal check against PSL Tax-Calculator lives in `scripts/differential/`. TY2026 state results are checked against 1,160 independently worked cases in `scripts/golden/state_worksheet_ty2026.py`; no third-party state engine has been compared yet.
+- [🔄] Add differential checks against independent tax engines using non-sensitive synthetic cases. Federal check against PSL Tax-Calculator lives in `scripts/differential/`. TY2026 state results are checked against 2,186 independently worked cases in `scripts/golden/state_worksheet_ty2026.py`; no third-party state engine has been compared yet.
 - [ ] Add invariant, boundary, and rounding tests for all thresholds and phase-outs.
 - [ ] Publish a support matrix that identifies each implemented form, schedule, election, and known exclusion.
 - [ ] Require source citations and reviewer approval for every annual tax-data update.
@@ -188,6 +188,7 @@ This phase begins only after the filing-grade verification gates are met.
 | 1.0.0 | 2026-09-04 | Privacy-first structured local planner, filing investment gate, and OIDC release automation. |
 | 1.0.1 | 2026-09-04 | First public 1.x release with npm 12-compatible OIDC automation. |
 | 1.0.2 | 2026-09-07 | Monthly feedback dashboard, AMT guidance correction, and independent TY2026/AMT regressions. |
+| 1.3.1 | 2026-12-10 | cross-spawn 7.1.2 for Windows injection advisories; official 2026 Tax Table verified (2,062 of 2,062 rows). |
 | 1.3.0 | 2026-11-23 | Per-spouse Social Security wage base, Schedule C QBI, Uniform Lifetime RMDs, Form 1040 Tax Table, state Social Security and retirement treatment, WA profile, CA exemption credit, typed structured output, lint and coverage in CI. |
 | 1.2.7 | 2026-11-16 | 1,160 TY2026 state golden cases in CI; official-source checker for state constants; @hono/node-server 2.1.8. |
 | 1.2.6 | 2026-11-08 | Head of household and married filing separately state rules for every TY2026 profile; tools pass the real filing status to the state calculator. |

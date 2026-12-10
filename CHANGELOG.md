@@ -4,6 +4,16 @@ All notable changes to irs-taxpayer-mcp.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-10
+
+### Security
+
+- cross-spawn, a runtime dependency of `@modelcontextprotocol/sdk`, moves from 7.0.6 to 7.1.2 to fix three Windows-only command and argument injection advisories (GHSA-w3gc-668g-rf8f, GHSA-m6qr-m48x-3xhh, GHSA-ghv9-86vm-4v8m). The server itself spawns no processes. minimatch (development only) moves to 11.0.10 (GHSA-3924-r96c-gp9w). `npm audit` reports 0.
+
+### Changed
+
+- The official 2026 Form 1040 Tax Table (Publication 1040, December 2026) was checked with `scripts/sources/check_tax_table.py`: all 2,062 rows match the engine. Official 2026 rows are now regression tests. No calculation changed.
+
 ### Fixed
 
 - `scripts/sources/check_state_sources.py` now strips `<script>` and `<style>` blocks regardless of letter case and whether the end tag has trailing whitespace, such as `</script >`. Its results are unchanged for all current sources. This closes two CodeQL `py/bad-tag-filter` alerts in a maintenance script that is not part of the npm package.

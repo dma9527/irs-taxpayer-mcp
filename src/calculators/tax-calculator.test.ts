@@ -1110,7 +1110,7 @@ describe("IRS Tax Table verification", () => {
 });
 
 
-describe("Form 1040 Tax Table (official 2025 Tax Table rows, i1040tt.pdf)", () => {
+describe("Form 1040 Tax Table (official 2025 and 2026 Tax Table rows, i1040tt.pdf)", () => {
   it.each([
     // [taxable income, filing status, official 2025 Tax Table amount]
     [0, "single", 0],
@@ -1128,6 +1128,22 @@ describe("Form 1040 Tax Table (official 2025 Tax Table rows, i1040tt.pdf)", () =
     [99999, "head_of_household", 15170],
   ] as const)("taxable income %i %s uses the table amount %i", (taxableIncome, filingStatus, expected) => {
     expect(calculateRegularTax(taxableIncome, getTaxYearData(2025)!.brackets[filingStatus], "irs_form")).toBe(expected);
+  });
+
+  it.each([
+    // [taxable income, filing status, official 2026 Tax Table amount (Publication 1040, December 2026)]
+    [0, "single", 0],
+    [10, "married_filing_jointly", 1],
+    [2980, "head_of_household", 299],
+    [25300, "single", 2791],
+    [25300, "married_filing_jointly", 2543],
+    [48460, "head_of_household", 5463],
+    [83900, "single", 13176],
+    [83900, "married_filing_jointly", 9575],
+    [99999, "married_filing_separately", 16707],
+    [99999, "head_of_household", 14896],
+  ] as const)("TY2026 taxable income %i %s uses the table amount %i", (taxableIncome, filingStatus, expected) => {
+    expect(calculateRegularTax(taxableIncome, getTaxYearData(2026)!.brackets[filingStatus], "irs_form")).toBe(expected);
   });
 
   it("uses the Tax Computation Worksheet at $100,000 and above", () => {

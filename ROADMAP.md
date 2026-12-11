@@ -188,14 +188,14 @@ This phase begins only after the filing-grade verification gates are met.
 | 1.0.0 | 2026-09-04 | Privacy-first structured local planner, filing investment gate, and OIDC release automation. |
 | 1.0.1 | 2026-09-04 | First public 1.x release with npm 12-compatible OIDC automation. |
 | 1.0.2 | 2026-09-07 | Monthly feedback dashboard, AMT guidance correction, and independent TY2026/AMT regressions. |
-| 1.3.1 | 2026-12-10 | cross-spawn 7.1.2 for Windows injection advisories; official 2026 Tax Table verified (2,062 of 2,062 rows). |
-| 1.3.0 | 2026-11-23 | Per-spouse Social Security wage base, Schedule C QBI, Uniform Lifetime RMDs, Form 1040 Tax Table, state Social Security and retirement treatment, WA profile, CA exemption credit, typed structured output, lint and coverage in CI. |
-| 1.2.7 | 2026-11-16 | 1,160 TY2026 state golden cases in CI; official-source checker for state constants; @hono/node-server 2.1.8. |
-| 1.2.6 | 2026-11-08 | Head of household and married filing separately state rules for every TY2026 profile; tools pass the real filing status to the state calculator. |
-| 1.2.5 | 2026-11-06 | TY2026 state profiles for KS, MN, MS, ND, NE, RI; North Dakota runs on federal taxable income; landing page and localized READMEs. |
-| 1.2.4 | 2026-11-03 | Additional Medicare Tax on SE net earnings; 50 golden worksheet cases in CI; GA, OH, VA, NJ TY2026 profiles; PTC monthly allocation and exceptions. |
-| 1.2.3 | 2026-11-03 | Capital-gains optimizer nets losses against taxed gains first and warns about wasted losses; MFS $1,500 loss limit; SHA-pinned Node 24 CI; README rewrite. |
-| 1.2.2 | 2026-11-01 | Paycheck projection counts CTC and Schedule 1-A; scenario simulator takes TY2026 facts and the SALT AMT add-back; Kentucky TY2026 profile; 53 differential scenarios. |
-| 1.2.1 | 2026-11-01 | SALT add-back for AMT across report, health check, mortgage, and planner tools; TY2026 inputs and charitable floor in the full report; PTC Alaska and Hawaii; MI and IN TY2026 profiles. |
-| 1.2.0 | 2026-11-01 | TY2026 readiness: AMT and EITC fixes, TY2026 limits and charitable rules, dependent care credit, Schedule 1-A in the engine, Premium Tax Credit tool, CA/MA/IL/PA/NC TY2026 profiles, law change registry, zero dependency advisories. |
 | 1.1.0 | 2026-09-18 | Direct no-model TaxpayerFacts onboarding, strict local JSON import, shared deterministic planner service, and corrected privacy boundaries. |
+| 1.2.0 | 2026-11-01 | TY2026 readiness: AMT and EITC fixes, TY2026 limits and charitable rules, dependent care credit, Schedule 1-A in the engine, Premium Tax Credit tool, CA/MA/IL/PA/NC TY2026 profiles, law change registry, zero dependency advisories. |
+| 1.2.1 | 2026-11-01 | SALT add-back for AMT across report, health check, mortgage, and planner tools; TY2026 inputs and charitable floor in the full report; PTC Alaska and Hawaii; MI and IN TY2026 profiles. |
+| 1.2.2 | 2026-11-01 | Paycheck projection counts CTC and Schedule 1-A; scenario simulator takes TY2026 facts and the SALT AMT add-back; Kentucky TY2026 profile; 53 differential scenarios. |
+| 1.2.3 | 2026-11-03 | Capital-gains optimizer nets losses against taxed gains first and warns about wasted losses; MFS $1,500 loss limit; SHA-pinned Node 24 CI; README rewrite. |
+| 1.2.4 | 2026-11-03 | Additional Medicare Tax on SE net earnings; 50 golden worksheet cases in CI; GA, OH, VA, NJ TY2026 profiles; PTC monthly allocation and exceptions. |
+| 1.2.5 | 2026-11-06 | TY2026 state profiles for KS, MN, MS, ND, NE, RI; North Dakota runs on federal taxable income; landing page and localized READMEs. |
+| 1.2.6 | 2026-11-08 | Head of household and married filing separately state rules for every TY2026 profile; tools pass the real filing status to the state calculator. |
+| 1.2.7 | 2026-11-16 | 1,160 TY2026 state golden cases in CI; official-source checker for state constants; @hono/node-server 2.1.8. |
+| 1.3.0 | 2026-11-23 | Per-spouse Social Security wage base, Schedule C QBI, Uniform Lifetime RMDs, Form 1040 Tax Table, state Social Security and retirement treatment, WA profile, CA exemption credit, typed structured output, lint and coverage in CI. |
+| 1.3.1 | 2026-12-10 | cross-spawn 7.1.2 for Windows injection advisories; official 2026 Tax Table verified (2,062 of 2,062 rows). |

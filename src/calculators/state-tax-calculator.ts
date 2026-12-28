@@ -160,6 +160,11 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
       `${state.name} TY${input.taxYear} income above $${maxModeledIncome.toLocaleString("en-US")} is not modeled`,
     );
   }
+  if (override?.minModeledIncome !== undefined && incomeBeforeDeductions <= override.minModeledIncome) {
+    throw new UnsupportedStateTaxCalculationError(
+      `${state.name} TY${input.taxYear} income at or below $${override.minModeledIncome.toLocaleString("en-US")} is not modeled for ${requested.replace(/_/g, " ")}`,
+    );
+  }
   let deduction = override?.standardDeduction ?? pick(state.standardDeduction) ?? 0;
   const exemptionIncomeLimit = override?.exemptionIncomeLimit ?? pick(state.exemptionIncomeLimit) ?? Infinity;
   const personalExemption = override?.personalExemption ?? pick(state.personalExemption);
@@ -207,6 +212,13 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
       credit = Math.max(0, credit - steps * phaseout.reductionPerExemption * exemptions);
     }
     tax = Math.max(0, tax - credit);
+  }
+
+  const creditTiers = override?.incomeTieredCredit
+    ?? (state.incomeTieredCredit && (status === "married" ? state.incomeTieredCredit.married : state.incomeTieredCredit.single));
+  if (creditTiers) {
+    const tier = creditTiers.find(({ maxIncome }) => incomeBeforeDeductions <= maxIncome);
+    tax = Math.max(0, tax - (tier?.amount ?? 0));
   }
 
   return {
@@ -272,6 +284,10 @@ function excludedFederalIncome(
 }
 
 function calculateGraduatedTax(income: number, brackets: StateBracket[]): number {
+  const containing = [...brackets].reverse().find((bracket) => income > bracket.min);
+  if (containing?.base !== undefined) {
+    return containing.base + (income - containing.min) * containing.rate;
+  }
   let tax = 0;
   let remaining = income;
 

@@ -14,7 +14,7 @@ INCOMES = [0, 9000, 15000, 30000, 45000, 85000, 150000, 240000, 600000, 1500000]
 FEDERAL_STANDARD_DEDUCTION = {"single": 16100, "married_filing_jointly": 32200, "married_filing_separately": 16100, "head_of_household": 24150}
 NO_TAX = ["AK", "FL", "NH", "NV", "SD", "TN", "TX", "WA", "WY"]
 # States whose 2025 forms or revenue department pages subtract federally taxable Social Security benefits.
-SOCIAL_SECURITY_EXCLUDED = ["CA", "GA", "IL", "IN", "KS", "KY", "MA", "MI", "MS", "NC", "NE", "NJ", "OH", "PA", "VA"]
+SOCIAL_SECURITY_EXCLUDED = ["CA", "GA", "IL", "IN", "KS", "KY", "MA", "MI", "MS", "NC", "NE", "NJ", "NY", "OH", "PA", "VA"]
 # Retirement distribution treatment from each state's 2025 forms or revenue department pages.
 RETIREMENT = {"CA": "taxed", "IN": "taxed", "KS": "taxed", "NC": "taxed", "NE": "taxed", "OH": "taxed", "VA": "taxed",
               "IL": "excluded", "MS": "unless_early", "PA": "unless_early", "KY": 31110}
@@ -22,7 +22,7 @@ TAXABLE_RETIREMENT = 40000
 TAXABLE_SOCIAL_SECURITY = 20000
 # RCW 82.87.150 never lowers the Washington standard deduction ($278,000 for 2025, WA DOR).
 WA_NO_TAX_LONG_TERM_GAIN = 278000
-UNSUPPORTED = ["AZ", "CO", "NY"]
+UNSUPPORTED = ["AZ", "CO"]
 
 S, J, M, H = STATUSES
 
@@ -94,6 +94,33 @@ check(NE[H], [(7700, 189.42), (39620, 1309.81), (59160, 2198.88)], "NE head")
 NJ_A = schedule((0, .014), (20000, .0175), (35000, .035), (40000, .05525), (75000, .0637), (500000, .0897), (1000000, .1075))
 NJ_B = schedule((0, .014), (20000, .0175), (50000, .0245), (70000, .035), (80000, .05525), (150000, .0637), (500000, .0897), (1000000, .1075))
 NJ = {S: NJ_A, M: NJ_A, J: NJ_B, H: NJ_B}
+# NY DTF IT-2105-I (2026) page 10: rows of (over, published whole-dollar tax at that amount, rate).
+NY = {
+    S: [(0, 0, .039), (8500, 332, .044), (11700, 473, .0515), (13900, 586, .054), (80650, 4191, .059),
+        (215400, 12141, .0685), (1077550, 71198, .0965), (5000000, 449714, .103), (25000000, 2509714, .109)],
+    J: [(0, 0, .039), (17150, 669, .044), (23600, 953, .0515), (27900, 1174, .054), (161550, 8391, .059),
+        (323200, 17928, .0685), (2155350, 143430, .0965), (5000000, 417939, .103), (25000000, 2477939, .109)],
+    H: [(0, 0, .039), (12800, 499, .044), (17650, 712, .0515), (20900, 879, .054), (107650, 5564, .059),
+        (269300, 15101, .0685), (1616450, 107381, .0965), (5000000, 433894, .103), (25000000, 2493894, .109)],
+}
+NY[M] = NY[S]
+for label, rows in NY.items():
+    for (floor, base, rate), (next_floor, next_base, _) in zip(rows, rows[1:]):
+        assert abs(base + (next_floor - floor) * rate - next_base) <= 1, f"NY {label} base at {next_floor}"
+# IT-201-I household credit tables 1 (single) and 2 (one person for HoH, two for joint), no dependents: (not over, credit).
+NY_HOUSEHOLD_CREDIT = {
+    S: [(5000, 75), (6000, 60), (7000, 50), (20000, 45), (25000, 40), (28000, 20)],
+    J: [(5000, 105), (6000, 90), (7000, 80), (20000, 75), (22000, 70), (25000, 60), (28000, 45), (32000, 25)],
+    H: [(5000, 90), (6000, 75), (7000, 65), (20000, 60), (22000, 60), (25000, 50), (28000, 40), (32000, 20)],
+}
+
+
+def ny_tax(taxable, rows):
+    """'If line 5 is over ... but not over': the row whose floor the amount exceeds (the first row at zero)."""
+    floor, base, rate = ([row for row in rows if taxable > row[0]] or rows[:1])[-1]
+    return base + (taxable - floor) * rate
+
+
 # Code of Virginia 58.1-320, one schedule for every status.
 VA = schedule((0, .02), (3000, .03), (5000, .05), (17000, .0575))
 # Massachusetts 5% plus the 4% surtax above $1,107,750 (TY2026).
@@ -210,6 +237,18 @@ def work(state, status, income, agi=None):
         credit = 176 * persons(status)
         lines.append(f"NE standard deduction {deduction}; schedule tax {gross:.2f} less ${credit} personal credit")
         return max(0, gross - credit), taxable, lines
+    if state == "NY":
+        federal_agi = income if agi is None else agi
+        if federal_agi > 107650:
+            raise LookupError("tax benefit recapture worksheets not modeled")
+        if status == M and federal_agi <= 32000:
+            raise LookupError("MFS household credit uses both spouses' AGI")
+        deduction = by_status(status, 8000, 16050, head=11200)
+        taxable = max(0, income - deduction)
+        gross = ny_tax(taxable, NY[status])
+        credit = next((amount for limit, amount in NY_HOUSEHOLD_CREDIT.get(status, []) if federal_agi <= limit), 0)
+        lines.append(f"NY standard deduction {deduction}; IT-2105-I schedule tax {gross:.2f} less household credit {credit} (federal AGI {federal_agi})")
+        return max(0, gross - credit), taxable, lines
     if state == "NJ":
         deduction = 1000 * persons(status)
         taxable = max(0, income - deduction)
@@ -218,7 +257,7 @@ def work(state, status, income, agi=None):
     raise KeyError(state)
 
 
-STATES = NO_TAX + ["CA", "GA", "IL", "IN", "KS", "KY", "MA", "MI", "MN", "MS", "NC", "ND", "NE", "NJ", "OH", "PA", "RI", "VA"] + UNSUPPORTED
+STATES = NO_TAX + ["CA", "GA", "IL", "IN", "KS", "KY", "MA", "MI", "MN", "MS", "NC", "ND", "NE", "NJ", "NY", "OH", "PA", "RI", "VA"] + UNSUPPORTED
 
 cases = []
 for state in STATES:
@@ -285,6 +324,22 @@ for state in STATES:
                         expected, lines = {"unsupported": True}, [f"Fails closed: {error}"]
                 suffix = f" with retirement {TAXABLE_RETIREMENT}" + (f" early {early}" if early else "")
                 cases.append({"name": f"{state} {status} {income}{suffix}", "facts": facts, "expected": expected, "worksheet": lines})
+
+# New York levels around the household credit tiers, the bracket floors, and the $107,650 limit.
+for status in STATUSES:
+    for income in [4000, 5000, 6500, 12000, 19500, 21500, 23000, 26500, 30000, 32000, 32001, 40000, 52000, 70000, 98000, 107650, 107651]:
+        facts = {"state": "NY", "status": status, "income": income}
+        for social_security in (0, 15000):
+            if social_security > income:
+                continue
+            case_facts = {**facts, "taxableSocialSecurityBenefits": social_security} if social_security else facts
+            try:
+                tax, adjusted, lines = work("NY", status, income - social_security, agi=income)
+                expected = {"tax": math.floor(tax + 0.5), "adjustedIncome": adjusted}
+            except LookupError as error:
+                expected, lines = {"unsupported": True}, [f"Fails closed: {error}"]
+            suffix = f" with Social Security {social_security}" if social_security else ""
+            cases.append({"name": f"NY extra {status} {income}{suffix}", "facts": case_facts, "expected": expected, "worksheet": lines})
 
 for gain, expected in [(WA_NO_TAX_LONG_TERM_GAIN, {"tax": 0, "adjustedIncome": 400000}), (WA_NO_TAX_LONG_TERM_GAIN + 1, {"unsupported": True})]:
     cases.append({"name": f"WA single 400000 with long-term gain {gain}",

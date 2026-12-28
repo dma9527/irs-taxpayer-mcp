@@ -4,6 +4,16 @@ All notable changes to irs-taxpayer-mcp.
 
 ## [Unreleased]
 
+### Added
+
+- New York TY2026 profile: 2026 rate schedules and standard deductions from NY DTF IT-2105-I (2026), with the published whole-dollar bracket bases, the IT-201 household credit (single, joint, and head of household tables, no dependents), and the Social Security subtraction. For example a single filer with $60,000 AGI owes $2,643. Federal AGI above $107,650 (tax benefit recapture worksheets), married filing separately at or below $32,000 (the credit uses both spouses' AGI), and retirement distributions (pension and annuity exclusion) return an error. New York City and Yonkers taxes are not modeled.
+- State golden cases now include 212 New York cases around the household credit tiers, bracket floors, and the $107,650 limit (2,358 in total).
+
+### Changed
+
+- `scripts/sources/check_state_sources.py` reports sites that block automated requests (MS DOR, the GA audit summary) as not verified instead of as missing constants, and ignores dot leaders in table rows.
+- `hono` (transitive, HTTP transport) updated to 4.13.28.
+
 ## [1.3.1] - 2026-12-10
 
 ### Security

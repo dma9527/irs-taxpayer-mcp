@@ -990,7 +990,7 @@ describe("MCP Tools Integration", () => {
         taxYear: 2026,
         filingStatus: "single",
         income: { w2: 100000 },
-        stateCode: "NY",
+        stateCode: "CO",
       });
       const structured = z.object({
         isError: z.literal(true),

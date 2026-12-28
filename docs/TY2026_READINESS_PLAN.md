@@ -98,7 +98,7 @@ Verdict: TY2026 federal planning is ready for the modeled scope. State coverage 
 | Priority | Item | Status | Blocker or next action |
 |----------|------|--------|------------------------|
 | P1 | Upload the refreshed Agensi skill ZIP | Ready | 1.2.0 released 2026-11-01 |
-| P1 | New York TY2026 profile | Blocked | NY DTF has not published the TY2026 IT-201 rate schedule; withholding tables are not a filing source |
+| P1 | New York TY2026 profile | Done (2026-12-23) | 2026 rates and standard deductions from IT-2105-I (2026), household credit from IT-201-I. Federal AGI above $107,650 (tax benefit recapture) and MFS at or below $32,000 (credit uses both returns) fail closed; NYC and Yonkers not modeled. Confirm against the 2026 IT-201-I in January 2027 |
 | P2 | Confirm against final 2026 forms in January 2027: NE HoH standard deduction ($12,950 from the draft 1040N), RI phase-out range for HoH and MFS, NC standard deduction, Form 6251 treatment of the non-itemizer charitable deduction, Publication 509 dates, CA Schedule Z and exemption credits | Waiting | Final forms publish January 2027 |
 | P3 | Premium Tax Credit: shared-policy allocation (Part IV) and year-of-marriage calculation (Part V) | Open | Not modeled; tool output says so |
 | P3 | Other state profiles | Open | AZ: ADOR says 2026 standard deduction is pending legislative conformity. CO: taxes federal taxable income, which the state calculator now receives, but CO additions (for example the high-income deduction addback) still need sourcing. UT: needs the taxpayer credit model and 2026 HB 210 changes. IA: 2026 standard deduction not found in an IDR document. ID: 2026 rate schedule not published. LA: 2026 standard deduction only appears as a withholding assumption. AR: 3.9% in the withholding formula conflicts with 3.7% in SB1. WI: the standard deduction is a sliding scale that phases out from low income, which needs its own model. MD: county income tax applies to every resident and the exemption phases out above $100,000, so a state-only number would mislead. Others not yet sourced |
@@ -135,7 +135,7 @@ in the state income base.
 | B. TY2026 content (target 1.3.0) | D22 framework (state exempt-income declarations, fail closed when undeclared), D24, D25, D26 | Each state treatment cites the state revenue department; unmodeled income still fails closed |
 | C. Product structure | Q1 for the core calculation tools; split shared state-calculation calls into one helper | Contract snapshot diff shows only added structured fields |
 | D. Engineering | Q2 | CI runs lint, test type-check, and coverage |
-| E. Season validation (January 2027) | Final 2026 forms check (existing P2 row), NY when published. 2026 Tax Table check done 2026-12-10 | Existing P3 exit criteria |
+| E. Season validation (January 2027) | Final 2026 forms check (existing P2 row), including NY against the 2026 IT-201-I. 2026 Tax Table check done 2026-12-10 | Existing P3 exit criteria |
 
 Also added in this pass: California TY2026 exemption credit ($158, $316 joint) with the $6 per $2,500 AGI phase-out
 on the 2025 thresholds as a lower bound; 55 federal and 1,706 state golden cases; 59 of 59 differential scenarios,

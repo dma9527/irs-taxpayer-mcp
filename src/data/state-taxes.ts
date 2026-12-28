@@ -16,6 +16,14 @@ export interface StateBracket {
   min: number;
   max: number | null;
   rate: number;
+  /** Published tax at min; replaces the accumulated amount when set (New York rounds it to whole dollars). */
+  base?: number;
+}
+
+/** Credit amount for federal AGI up to and including maxIncome; the first matching tier wins, no match means zero. */
+export interface IncomeTier {
+  maxIncome: number;
+  amount: number;
 }
 
 export interface LocalTaxInfo {
@@ -44,6 +52,8 @@ export interface StateInfo {
   personalCredit?: { single: number; married: number };
   /** Credit reduced by reductionPerExemption per exemption for each step (or part) of federal AGI above agiThreshold. */
   personalCreditPhaseout?: { agiThreshold: { single: number; married: number }; step: number; reductionPerExemption: number };
+  /** Nonrefundable credit chosen by federal AGI tier (New York household credit). */
+  incomeTieredCredit?: { single: IncomeTier[]; married: IncomeTier[] };
   /** TY2026+: verified HoH and MFS rules. A missing key makes those statuses fail closed; {} means single amounts apply. */
   filingStatusOverrides?: Partial<Record<"head_of_household" | "married_filing_separately", FilingStatusOverride>>;
   /** Tax base: federal taxable income replaces the state deduction model when set. */
@@ -80,7 +90,10 @@ export interface FilingStatusOverride {
   exemptionIncomeLimit?: number;
   personalCredit?: number;
   personalCreditPhaseout?: { agiThreshold: number; step: number };
+  incomeTieredCredit?: IncomeTier[];
   maxModeledIncome?: number;
+  /** Income at or below this is not modeled for the status, so the calculation fails closed. */
+  minModeledIncome?: number;
 }
 
 export interface StateCalculationInfo extends StateInfo {
@@ -350,6 +363,27 @@ const NJ_TABLE_B: StateBracket[] = [
   { min: 70000, max: 80000, rate: 0.035 }, { min: 80000, max: 150000, rate: 0.05525 }, { min: 150000, max: 500000, rate: 0.0637 },
   { min: 500000, max: 1000000, rate: 0.0897 }, { min: 1000000, max: null, rate: 0.1075 },
 ];
+
+// New York 2026 tax rates (IT-2105-I 2026, page 10), with the published whole-dollar bases.
+const ny = (rows: [number, number, number][]): StateBracket[] =>
+  rows.map(([min, base, rate], index) => ({ min, max: rows[index + 1]?.[0] ?? null, rate, base }));
+const NY_2026_SINGLE = ny([
+  [0, 0, 0.039], [8500, 332, 0.044], [11700, 473, 0.0515], [13900, 586, 0.054], [80650, 4191, 0.059],
+  [215400, 12141, 0.0685], [1077550, 71198, 0.0965], [5000000, 449714, 0.103], [25000000, 2509714, 0.109],
+]);
+const NY_2026_JOINT = ny([
+  [0, 0, 0.039], [17150, 669, 0.044], [23600, 953, 0.0515], [27900, 1174, 0.054], [161550, 8391, 0.059],
+  [323200, 17928, 0.0685], [2155350, 143430, 0.0965], [5000000, 417939, 0.103], [25000000, 2477939, 0.109],
+]);
+const NY_2026_HEAD = ny([
+  [0, 0, 0.039], [12800, 499, 0.044], [17650, 712, 0.0515], [20900, 879, 0.054], [107650, 5564, 0.059],
+  [269300, 15101, 0.0685], [1616450, 107381, 0.0965], [5000000, 433894, 0.103], [25000000, 2493894, 0.109],
+]);
+// IT-201 household credit tables 1 and 2 (Tax Law 606(b)) for one person (single, HoH) or two (joint), no dependents.
+const tiers = (rows: [number, number][]): IncomeTier[] => rows.map(([maxIncome, amount]) => ({ maxIncome, amount }));
+const NY_HOUSEHOLD_CREDIT_SINGLE = tiers([[5000, 75], [6000, 60], [7000, 50], [20000, 45], [25000, 40], [28000, 20]]);
+const NY_HOUSEHOLD_CREDIT_JOINT = tiers([[5000, 105], [6000, 90], [7000, 80], [20000, 75], [22000, 70], [25000, 60], [28000, 45], [32000, 25]]);
+const NY_HOUSEHOLD_CREDIT_HEAD = tiers([[5000, 90], [6000, 75], [7000, 65], [20000, 60], [22000, 60], [25000, 50], [28000, 40], [32000, 20]]);
 
 // FTB 2026 Schedule Z (head of household) with the 1% Mental Health Services Tax above $1,000,000.
 const CA_2026_HEAD: StateBracket[] = [
@@ -667,6 +701,24 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         notes: "Table B applies to HoH and Table A to MFS. Dependent, age 65, and blind exemptions, NJ exclusions, and the property tax deduction are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", sources: ["https://nj.gov/treasury/taxation/pdf/anchor/anchor-home-income.pdf"] },
         filingStatusOverrides: { head_of_household: { brackets: NJ_TABLE_B }, married_filing_separately: {} },
+      },
+    ),
+    NY: createCalculationProfile(
+      "NY",
+      2026,
+      "NY DTF IT-2105-I (2026): 2026 New York State tax rates and standard deductions; IT-201-I household credit tables (Tax Law 606(b))",
+      {
+        brackets: NY_2026_SINGLE,
+        marriedBrackets: NY_2026_JOINT,
+        standardDeduction: { single: 8000, married: 16050 },
+        incomeTieredCredit: { single: NY_HOUSEHOLD_CREDIT_SINGLE, married: NY_HOUSEHOLD_CREDIT_JOINT },
+        maxModeledIncome: 107650,
+        notes: "New York State tax only; New York City and Yonkers taxes are not modeled. Federal AGI above $107,650 needs the tax benefit recapture worksheets and returns an error. The rate schedule is used below $65,000, where IT-201 uses the Tax Table, so results can differ by a few dollars. Dependent exemptions ($1,000 each), the dependent filer standard deduction, itemized deductions, and the pension and annuity exclusion are not modeled",
+        federalIncomeTreatment: { socialSecurity: "excluded", sources: ["https://www.tax.ny.gov/pdf/2025/inc/it201_2025_fill_in.pdf"] },
+        filingStatusOverrides: {
+          head_of_household: { brackets: NY_2026_HEAD, standardDeduction: 11200, incomeTieredCredit: NY_HOUSEHOLD_CREDIT_HEAD },
+          married_filing_separately: { minModeledIncome: 32000 },
+        },
       },
     ),
   },

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateStateTax,
   calculateStateTaxForFederal,
+  type StateFilingStatus,
   UnsupportedStateTaxCalculationError,
 } from "./state-tax-calculator.js";
 import { calculateTax } from "./tax-calculator.js";
@@ -297,6 +298,65 @@ describe("TY2026 state profiles", () => {
     expect(() =>
       calculateStateTax({ stateCode: "ND", taxYear: 2026, incomeBeforeDeductions: 100000, filingStatus: "single" }),
     ).toThrow("federal taxable income");
+  });
+
+  describe("New York TY2026 (IT-2105-I 2026 rates, IT-201 household credit)", () => {
+    const ny = (filingStatus: StateFilingStatus, income: number, taxableSocialSecurityBenefits?: number) =>
+      calculateStateTax({ stateCode: "NY", taxYear: 2026, incomeBeforeDeductions: income, filingStatus, incomeComposition: { taxableSocialSecurityBenefits } });
+
+    it.each([
+      // 60,000 - 8,000 = 52,000: 586 + 5.4% x 38,100.
+      ["single", 60000, 2643],
+      // 100,000 - 16,050 = 83,950: 1,174 + 5.4% x 56,050.
+      ["married_filing_jointly", 100000, 4201],
+      // 90,000 - 11,200 = 78,800 on the HoH schedule: 879 + 5.4% x 57,900.
+      ["head_of_household", 90000, 4006],
+      // 50,000 - 8,000 = 42,000 on the single schedule: 586 + 5.4% x 28,100.
+      ["married_filing_separately", 50000, 2103],
+      // 107,650 - 8,000 = 99,650: 4,191 + 5.9% x 19,000.
+      ["single", 107650, 5312],
+    ] as const)("%s with AGI %i owes %i", (status, income, expected) => {
+      expect(ny(status, income)?.tax).toBe(expected);
+    });
+
+    it.each([
+      // 10,000 taxable: 332 + 4.4% x 1,500 = 398, less the $45 table 1 credit.
+      ["single", 18000, 353],
+      // 13,910 taxable uses the published $586 base: 586.54 less the $40 credit (the accumulated base would give 546).
+      ["single", 21910, 547],
+      // 17,000 taxable: 586 + 5.4% x 3,100 = 753.40, less $40 (AGI not over 25,000).
+      ["single", 25000, 713],
+      // Same taxable income band, AGI over 25,000: $20 credit.
+      ["single", 25001, 733],
+      // 13,950 taxable: 3.9% = 544.05, less the $25 table 2 credit for two people.
+      ["married_filing_jointly", 30000, 519],
+      // 9,800 taxable: 3.9% = 382.20, less the $60 table 2 credit for one person.
+      ["head_of_household", 21000, 322],
+      ["single", 6000, 0],
+    ] as const)("applies the household credit: %s AGI %i owes %i", (status, income, expected) => {
+      expect(ny(status, income)?.tax).toBe(expected);
+    });
+
+    it("subtracts taxable Social Security (IT-201 line 27) but tests the household credit and limit on federal AGI", () => {
+      // 60,000 - 20,000 - 8,000 = 32,000: 586 + 5.4% x 18,100.
+      expect(ny("single", 60000, 20000)?.tax).toBe(1563);
+    });
+
+    it("fails closed above the $107,650 NYAGI where the tax benefit recapture worksheets start", () => {
+      expect(() => ny("married_filing_jointly", 107651)).toThrow("New York TY2026 income above $107,650 is not modeled");
+    });
+
+    it("fails closed for married filing separately at or below $32,000, where the credit uses both returns", () => {
+      expect(() => ny("married_filing_separately", 32000)).toThrow("New York TY2026 income at or below $32,000 is not modeled");
+      // 32,001 - 8,000 = 24,001: 586 + 5.4% x 10,101.
+      expect(ny("married_filing_separately", 32001)?.tax).toBe(1131);
+    });
+
+    it("fails closed for retirement distributions (pension and annuity exclusion not modeled)", () => {
+      expect(() =>
+        calculateStateTax({ stateCode: "NY", taxYear: 2026, incomeBeforeDeductions: 60000, filingStatus: "single", incomeComposition: { taxableRetirementDistributions: 10000 } }),
+      ).toThrow("retirement distributions");
+    });
   });
 
   it("still fails closed for TY2026 states without a verified profile", () => {

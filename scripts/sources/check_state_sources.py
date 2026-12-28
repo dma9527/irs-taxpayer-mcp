@@ -17,7 +17,11 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML,
 
 
 def fetch(url, path):
-    subprocess.run(["curl", "-sSL", "-A", UA, "--max-time", "90", "-o", path, url], check=True)
+    """Return the page text, or None when the site refuses the request (HTTP error or bot challenge)."""
+    status = subprocess.run(["curl", "-sSL", "-A", UA, "--max-time", "90", "-o", path, "-w", "%{http_code}", url],
+                            check=True, capture_output=True, text=True).stdout
+    if status != "200":
+        return None
     with open(path, "rb") as handle:
         head = handle.read(5)
     if head.startswith(b"%PDF"):
@@ -27,12 +31,20 @@ def fetch(url, path):
         text = " ".join(page.extract_text() or "" for page in reader.pages)
     else:
         raw = open(path, errors="ignore").read()
+        if "<title>Just a moment...</title>" in raw:
+            return None
         raw = re.sub(r"<script\b.*?</script\s*[^>]*>|<style\b.*?</style\s*[^>]*>", " ", raw, flags=re.S | re.I)
         text = html.unescape(re.sub(r"<[^>]+>", " ", raw))
     return re.sub(r"\s+", " ", text).replace(" ,", ",")
 
 
 SOURCES = {
+    "NY": ("https://www.tax.ny.gov/pdf/current_forms/it/it2105i.pdf",
+           ["IT-2105-I (2026)", "$107,650 or less", "16,050", "11,200", "586 plus 5.40%", "4,191 plus 5.90%", "1,174 plus 5.40%",
+            "8,391 plus 5.90%", "879 plus 5.40%", "5,564 plus 5.90%", "2,509,714 plus 10.9%", "2,477,939 plus 10.9%", "2,493,894 plus 10.9%"]),
+    "NY-credit": ("https://www.tax.ny.gov/pdf/current_forms/it/it201i.pdf",
+           ["household credit table 1", "28,000 32,000 20 25 30", "7,000 20,000 60 75 90", "20,000 22,000 60 70 80", "25,000 28,000 40 45 50"]),
+    "NY-SS": ("https://www.tax.ny.gov/pdf/2025/inc/it201_2025_fill_in.pdf", ["Taxable amount of Social Security benefits (from line 15)"]),
     "MS": ("https://www.dor.ms.gov/individual/tax-rates",
            ["$12,000", "$ 6,000", "$ 4,600", "$ 2,300", "Tax Year 2026 Excess of $10,000 of Taxable Income is taxed @ 4%"]),
     "RI": ("https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
@@ -99,10 +111,23 @@ SOURCES = {
 }
 
 os.makedirs("/tmp/src", exist_ok=True)
+def compact(value):
+    """Drop whitespace and dot leaders so table rows match however the PDF lays them out."""
+    return re.sub(r"\s+|\.{2,}", "", value)
+
+
 missing_total = 0
+blocked = []
 for code, (url, needles) in SOURCES.items():
     text = fetch(url, f"/tmp/src/check-{code}")
-    missing = [needle for needle in needles if needle not in text and needle.replace(" ", "") not in text.replace(" ", "")]
+    if text is None:
+        blocked.append(code)
+        print(f"{code:13} fetch blocked; check {url} in a browser")
+        continue
+    flat = compact(text)
+    missing = [needle for needle in needles if needle not in text and compact(needle) not in flat]
     missing_total += len(missing)
     print(f"{code:13} {len(needles) - len(missing)}/{len(needles)} found" + (f"  MISSING: {missing}" if missing else ""))
-print("all constants found" if missing_total == 0 else f"{missing_total} constants not found")
+print("all fetched constants found" if missing_total == 0 else f"{missing_total} constants not found")
+if blocked:
+    print(f"not verified (fetch blocked): {', '.join(blocked)}")

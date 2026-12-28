@@ -1,10 +1,10 @@
 # irs-taxpayer-mcp Roadmap
 
-_Last updated: 2026-12-10._
+_Last updated: 2026-12-23._
 
 ## Current Baseline
 
-Version 1.3.1 is a privacy-first deterministic TY2024 through TY2026 estimation and planning engine with 45 MCP tools plus direct no-model local onboarding. It is not tax preparation or filing software.
+Version 1.4.0 is a privacy-first deterministic TY2024 through TY2026 estimation and planning engine with 45 MCP tools plus direct no-model local onboarding. It is not tax preparation or filing software.
 
 ### P0 accuracy and transport work completed
 
@@ -199,3 +199,4 @@ This phase begins only after the filing-grade verification gates are met.
 | 1.2.7 | 2026-11-16 | 1,160 TY2026 state golden cases in CI; official-source checker for state constants; @hono/node-server 2.1.8. |
 | 1.3.0 | 2026-11-23 | Per-spouse Social Security wage base, Schedule C QBI, Uniform Lifetime RMDs, Form 1040 Tax Table, state Social Security and retirement treatment, WA profile, CA exemption credit, typed structured output, lint and coverage in CI. |
 | 1.3.1 | 2026-12-10 | cross-spawn 7.1.2 for Windows injection advisories; official 2026 Tax Table verified (2,062 of 2,062 rows). |
+| 1.4.0 | 2026-12-23 | New York TY2026 profile (IT-2105-I 2026 rates, household credit, Social Security subtraction; AGI above $107,650 fails closed); 212 NY golden cases; source checker reports blocked fetches. |

@@ -4,6 +4,8 @@ All notable changes to irs-taxpayer-mcp.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-23
+
 ### Added
 
 - New York TY2026 profile: 2026 rate schedules and standard deductions from NY DTF IT-2105-I (2026), with the published whole-dollar bracket bases, the IT-201 household credit (single, joint, and head of household tables, no dependents), and the Social Security subtraction. For example a single filer with $60,000 AGI owes $2,643. Federal AGI above $107,650 (tax benefit recapture worksheets), married filing separately at or below $32,000 (the credit uses both spouses' AGI), and retirement distributions (pension and annuity exclusion) return an error. New York City and Yonkers taxes are not modeled.

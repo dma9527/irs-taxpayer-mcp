@@ -4,6 +4,21 @@ All notable changes to irs-taxpayer-mcp.
 
 ## [Unreleased]
 
+### Fixed
+
+Found by an independent review of 1.4.0 and 1.5.0:
+
+- The 1.5.0 server instructions sent net investment income to `calculate_federal_tax` and pre-cap state and local taxes to `generate_full_tax_report`. Those tools silently ignore the planner's other facts (an ISO spread, blindness, medical, mortgage), so following the advice could drop the AMT entirely ($122,976 for a $400,000 spread). The instructions now name only `generate_tax_plan`, say which two facts it cannot take, and tell the model not to split facts across tools.
+- `generate_tax_plan` with an ISO exercise spread returned the regular California or Minnesota tax without their own AMT (Schedule P, Schedule M1MT). States with their own AMT now return an error when the spread is positive.
+- New York in `generate_tax_plan` ignored the plan's dependents: a joint return with $90,000 and three children owed $3,661 instead of $3,499. The planner now passes the dependent count, and NY applies the $1,000 dependent exemption and the household credit column for household size (IT-201 table 2, every column).
+- `generate_tax_plan` accepted an itemized charitable amount larger than `deductions.itemized`, which let the engine's charitable checks run against mortgage and medical amounts. Capped SALT plus itemized charitable contributions now must not exceed `deductions.itemized`.
+- With negative AGI the medical deduction could exceed the expense; the 7.5% floor now uses AGI of at least zero.
+- `spouseAge65OrOlder` added a spouse's additional standard deduction for single and head of household filers. Spouse age and blindness are now accepted only for married filing jointly.
+
+### Added
+
+- New York tax benefit recapture worksheets 2 to 5 (joint), 8 to 10 (single and MFS), and 13 to 15 (head of household) from IT-2105-I (2026), so NY no longer returns an error for large taxable income. For example a joint return with $200,000 NYAGI owes $10,666, and a single filer with $300,000 owes 6.85% of taxable income, $20,002. The golden script checks each published recapture base and incremental benefit against the rate schedule, and `check_state_sources.py` finds all 18 amounts in the PDF. 64 more NY golden cases (2,518 in total).
+
 ## [1.5.0] - 2026-12-28
 
 ### Added

@@ -139,3 +139,82 @@ describe("buildTaxPlan complete facts", () => {
     expect(components).toEqual(total);
   });
 });
+
+describe("buildTaxPlan review fixes (1.5.0)", () => {
+  const errorOf = (facts: TaxpayerFacts) => {
+    try {
+      buildTaxPlan(facts, OPTIONS);
+    } catch (error) {
+      if (error instanceof TaxPlanServiceError) return { code: error.code, message: error.message };
+      throw error;
+    }
+    return undefined;
+  };
+
+  it.each(["CA", "MN"])("fails closed for an ISO exercise spread in %s, which has its own AMT", (stateCode) => {
+    const facts: TaxpayerFacts = {
+      taxYear: 2026,
+      filingStatus: "single",
+      income: { w2: 200000, isoExerciseSpread: 400000 },
+      stateCode,
+    };
+    expect(errorOf(facts)).toMatchObject({ code: "NOT_AVAILABLE", message: expect.stringMatching(/alternative minimum tax/) });
+    expect(errorOf({ ...facts, income: { w2: 200000 } })).toBeUndefined();
+  });
+
+  it("keeps the state estimate for an ISO spread in a state without its own AMT", () => {
+    const facts: TaxpayerFacts = {
+      taxYear: 2026,
+      filingStatus: "single",
+      income: { w2: 200000, isoExerciseSpread: 400000 },
+      stateCode: "IL",
+    };
+    // IL: (200,000 - 2,925) x 4.95% = 9,755.21.
+    expect(buildTaxPlan(facts, OPTIONS).plan.results.stateTax).toBe(9755);
+  });
+
+  it.each([
+    // MFJ, three children: 90,000 - 16,050 - 3 x 1,000 = 70,950; 1,174 + 5.4% x 43,050 = 3,498.70.
+    ["married_filing_jointly", 90000, { qualifyingChildrenForCtc: 3 }, 3499],
+    // HoH, one child: 25,000 - 11,200 - 1,000 = 12,800 at 3.9% = 499.20, less the two-person credit of $60.
+    ["head_of_household", 25000, { qualifyingChildrenForCtc: 1 }, 439],
+    // A child and another dependent count as two dependents: 25,000 - 11,200 - 2,000 = 11,800 at 3.9% = 460.20, less $70.
+    ["head_of_household", 25000, { qualifyingChildrenForCtc: 1, otherDependentsForOdc: 1 }, 390],
+  ] as const)("applies New York dependent exemptions and household size: %s %i", (filingStatus, w2, family, expected) => {
+    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus, income: { w2 }, family, stateCode: "NY" };
+    expect(buildTaxPlan(facts, OPTIONS).plan.results.stateTax).toBe(expected);
+  });
+
+  it("rejects itemized charitable and SALT portions larger than the itemized total", () => {
+    const facts: TaxpayerFacts = {
+      taxYear: 2026,
+      filingStatus: "single",
+      income: { w2: 200000 },
+      deductions: { itemized: 500, itemizedCharitable: 9000, mortgageInterest: 20000 },
+    };
+    expect(errorOf(facts)).toMatchObject({ code: "INVALID_INPUT" });
+    expect(errorOf({ ...facts, deductions: { itemized: 9000, itemizedCharitable: 5000, itemizedStateAndLocalTaxes: 5000 } }))
+      .toMatchObject({ code: "INVALID_INPUT" });
+    expect(errorOf({ ...facts, deductions: { itemized: 10000, itemizedCharitable: 5000, itemizedStateAndLocalTaxes: 5000 } }))
+      .toBeUndefined();
+  });
+
+  it("never deducts more medical expense than was paid when AGI is negative", () => {
+    const facts: TaxpayerFacts = {
+      taxYear: 2026,
+      filingStatus: "single",
+      income: { w2: 10000 },
+      deductions: { aboveTheLine: 20000, medicalExpenses: 1000 },
+    };
+    const { calculationTrace } = buildTaxPlan(facts, OPTIONS).plan;
+    expect(calculationTrace.find(({ step }) => step === "medical_expense_deduction")?.amount).toBe(1000);
+  });
+
+  it.each(["single", "head_of_household", "married_filing_separately"] as const)(
+    "rejects spouse age 65 for %s",
+    (filingStatus) => {
+      const facts: TaxpayerFacts = { taxYear: 2026, filingStatus, income: { w2: 60000 }, family: { spouseAge65OrOlder: true } };
+      expect(errorOf(facts)).toMatchObject({ code: "INVALID_INPUT", message: expect.stringMatching(/married filing jointly/) });
+    },
+  );
+});

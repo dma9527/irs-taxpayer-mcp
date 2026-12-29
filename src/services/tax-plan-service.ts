@@ -213,11 +213,20 @@ export function buildTaxPlan(
     );
   }
 
-  if (params.family?.spouseBlind && params.filingStatus !== "married_filing_jointly") {
+  if ((params.deductions?.itemizedStateAndLocalTaxes ?? 0) + (params.deductions?.itemizedCharitable ?? 0)
+    > (params.deductions?.itemized ?? 0)) {
     fail(
       "INVALID_INPUT",
-      "Spouse blindness applies only to married filing jointly.",
-      "Remove spouseBlind, or use married_filing_jointly if the spouse files jointly.",
+      "Itemized state and local taxes plus itemized charitable contributions cannot exceed deductions.itemized.",
+      "Include capped SALT and charitable gifts in deductions.itemized; enter medical expenses and mortgage interest separately.",
+    );
+  }
+
+  if ((params.family?.spouseBlind || params.family?.spouseAge65OrOlder) && params.filingStatus !== "married_filing_jointly") {
+    fail(
+      "INVALID_INPUT",
+      "Spouse age and blindness are modeled only for married filing jointly.",
+      "Remove spouseBlind and spouseAge65OrOlder, or use married_filing_jointly if the spouse files jointly.",
     );
   }
 
@@ -331,7 +340,7 @@ export function buildTaxPlan(
       });
       medicalExpenseDeduction = Math.max(
         0,
-        medicalExpenses - adjustedGrossIncome * MEDICAL_EXPENSE_AGI_FLOOR_RATE,
+        medicalExpenses - Math.max(0, adjustedGrossIncome) * MEDICAL_EXPENSE_AGI_FLOOR_RATE,
       );
     }
     const itemizedParts = [
@@ -397,7 +406,10 @@ export function buildTaxPlan(
   if (params.stateCode) {
     let stateResult;
     try {
-      stateResult = calculateStateTaxForFederal(params.stateCode, params.taxYear, params.filingStatus, federalResult);
+      stateResult = calculateStateTaxForFederal(params.stateCode, params.taxYear, params.filingStatus, federalResult, {
+        dependents: (params.family?.qualifyingChildrenForCtc ?? 0) + (params.family?.otherDependentsForOdc ?? 0),
+        isoExerciseSpread: income.isoExerciseSpread,
+      });
     } catch (error) {
       if (error instanceof UnsupportedStateTaxCalculationError) {
         fail(
@@ -478,7 +490,7 @@ export function buildTaxPlan(
     ...(medicalExpenseDeduction === undefined ? [] : [{
       step: "medical_expense_deduction",
       amount: medicalExpenseDeduction,
-      description: "Medical and dental expenses above 7.5% of AGI (IRC 213(a)), included in itemized deductions.",
+      description: "Medical and dental expenses above 7.5% of AGI (IRC 213(a)), counted only if itemized deductions are selected.",
     }]),
     {
       step: "deduction",

@@ -63,15 +63,18 @@ describe("server instructions", () => {
     }
   });
 
-  it.each([
-    ["calculate_federal_tax", "netInvestmentIncome", /rents, royalties, or passive activities/],
-    ["generate_full_tax_report", "stateLocalTaxesPaid", /before the SALT cap/],
-  ])("route %s for facts it accepts: %s", async (toolName, fieldName, phrase) => {
+  it("never send planner facts to a tool that would drop the others", async () => {
     const { instructions, toolInputFields } = await connect();
+    const mentioned = new Set(instructions.match(/\b[a-z]+(?:_[a-z0-9]+)+\b/g) ?? []);
 
-    expect(instructions).toMatch(phrase);
-    expect(toolInputFields.get(toolName)?.has(fieldName)).toBe(true);
-    expect(toolInputFields.get("generate_tax_plan")?.has(fieldName)).toBe(false);
+    // Other tools silently ignore fields they do not define, so routing part of the facts elsewhere loses the rest.
+    expect([...mentioned]).toEqual(["generate_tax_plan"]);
+    expect(instructions).toMatch(/rents, royalties, or passive activities/);
+    expect(instructions).toMatch(/before the SALT cap/);
+    expect(instructions).toMatch(/do not move part of the facts to another tool/i);
+    for (const fieldName of ["netInvestmentIncome", "stateLocalTaxesPaid"]) {
+      expect(toolInputFields.get("generate_tax_plan")?.has(fieldName)).toBe(false);
+    }
   });
 
   it.each(["isoExerciseSpread", "blind", "spouseBlind", "medicalExpenses", "mortgageInterest"])(

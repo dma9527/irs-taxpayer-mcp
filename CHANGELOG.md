@@ -4,6 +4,21 @@ All notable changes to irs-taxpayer-mcp.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
+### Added
+
+- New York tax benefit recapture (IT-2105-I 2026 tax computation worksheets 1, 7, and 12): above $107,650 NYAGI the tax phases toward 5.4% (joint) or 5.9% (single, MFS, head of household) of all taxable income over the next $50,000, and above $25,000,000 NYAGI the tax is 10.9% of taxable income. For example a single filer with $120,000 NYAGI owes $6,181. Taxable income above $161,550 (joint), $215,400 (single and MFS), or $269,300 (head of household) with NYAGI up to $25,000,000 still returns an error because the later worksheets are not modeled. 96 more NY golden cases around the worksheet limits (2,454 in total).
+- The MCP server now sends `instructions` to clients during initialization (about 1,100 characters). They tell the client model to collect every relevant fact before calculating, make one complete calculation instead of combining numbers from separate tool results, ask for missing facts, and report fail-closed errors instead of estimating. They route the two facts `generate_tax_plan` still cannot take: net investment income from rents, royalties, or passive activities (`calculate_federal_tax`) and state and local taxes known only before the SALT cap (`generate_full_tax_report`).
+- `generate_tax_plan`, local facts files, and the local intake accept `income.isoExerciseSpread` (AMT only, Form 6251 line 2i), `family.blind` and `family.spouseBlind` (additional standard deduction), `deductions.medicalExpenses` (before the 7.5% of AGI floor in IRC 213(a), which the planner applies), and `deductions.mortgageInterest`. Previously these needed other tools or a hand-computed itemized total. For example a single TY2026 filer with $110,000 AGI and $15,000 of medical expenses deducts $6,750. `spouseBlind` is accepted only for married filing jointly. Existing facts files are unchanged and still valid.
+
+### Changed
+
+- `scripts/sources/check_state_sources.py` now checks every NY rate schedule row (24) and household credit row (14) against the DTF PDFs, after an independent review pointed out that the golden script reuses the engine's transcription.
+- NY profile notes now state that the household credit uses the no-dependent column, that NY additions to NYAGI are not modeled, and that the NY earned income credit is not modeled.
+- The release workflow waits up to 20 minutes for npm to expose a new version (the job timeout is now 40 minutes); 1.4.0 took about 9 minutes.
+- `deductions.itemized` now means other Schedule A deductions after the SALT cap and excludes medical expenses and mortgage interest when those are supplied separately. Files that already include them in the total give the same result.
+
 ## [1.4.0] - 2026-12-23
 
 ### Added

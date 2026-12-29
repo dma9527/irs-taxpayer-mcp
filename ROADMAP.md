@@ -1,10 +1,10 @@
 # irs-taxpayer-mcp Roadmap
 
-_Last updated: 2026-12-23._
+_Last updated: 2026-12-28._
 
 ## Current Baseline
 
-Version 1.4.0 is a privacy-first deterministic TY2024 through TY2026 estimation and planning engine with 45 MCP tools plus direct no-model local onboarding. It is not tax preparation or filing software.
+Version 1.5.0 is a privacy-first deterministic TY2024 through TY2026 estimation and planning engine with 45 MCP tools plus direct no-model local onboarding. It is not tax preparation or filing software.
 
 ### P0 accuracy and transport work completed
 
@@ -90,7 +90,7 @@ Plan and evidence: [docs/TY2026_READINESS_PLAN.md](docs/TY2026_READINESS_PLAN.md
 - [x] Model the TY2026 non-itemizer charitable deduction and the 0.5% of AGI itemized charitable floor.
 - [x] Model the TY2026 IRC 68 2/37 itemized deduction limit.
 - [x] Calculate the Child and Dependent Care Credit, including the TY2026 OBBB schedule.
-- [🔄] Add TY2026 numeric profiles: CA, GA, IL, IN, KS, KY, MA, MI, MN, MS, NC, ND, NE, NJ, NY, OH, PA, RI, VA, and WA done (NY up to $107,650 federal AGI); remaining states pending official TY2026 sources.
+- [🔄] Add TY2026 numeric profiles: CA, GA, IL, IN, KS, KY, MA, MI, MN, MS, NC, ND, NE, NJ, NY, OH, PA, RI, VA, and WA done (NY recapture from the first worksheet only); remaining states pending official TY2026 sources.
 - [x] Add a TY2026 Premium Tax Credit estimate (Form 8962 annual method).
 - [x] Separate TY2025 and TY2026 law changes with primary-source citations in `what_changed_between_tax_years`.
 - [x] Use the 2026 Form W-4 Step 3 child amount ($2,200).
@@ -156,6 +156,8 @@ This phase begins only after the filing-grade verification gates are met.
 - [x] Tag-driven release workflow with OIDC, exact-tarball smoke, and idempotent retry checks.
 - [x] Monthly privacy-safe feedback and filing-gate dashboard with manual rerun support.
 - [x] Strict local TaxpayerFacts intake/import and direct no-model planning path.
+- [x] Server instructions that require collecting every fact before one complete calculation, with `generate_tax_plan` taking ISO, blindness, medical, and mortgage facts directly.
+- [ ] `generate_tax_plan` facts for net investment income from rents, royalties, and passive activities, and state and local taxes before the SALT cap.
 - [x] Configure the npm Trusted Publisher and verify OIDC publishing on a release tag.
 - [x] Stateless Streamable HTTP with loopback and Origin protections.
 - [x] IRS numeric regression tests for high-impact P0 defects.
@@ -200,3 +202,4 @@ This phase begins only after the filing-grade verification gates are met.
 | 1.3.0 | 2026-11-23 | Per-spouse Social Security wage base, Schedule C QBI, Uniform Lifetime RMDs, Form 1040 Tax Table, state Social Security and retirement treatment, WA profile, CA exemption credit, typed structured output, lint and coverage in CI. |
 | 1.3.1 | 2026-12-10 | cross-spawn 7.1.2 for Windows injection advisories; official 2026 Tax Table verified (2,062 of 2,062 rows). |
 | 1.4.0 | 2026-12-23 | New York TY2026 profile (IT-2105-I 2026 rates, household credit, Social Security subtraction; AGI above $107,650 fails closed); 212 NY golden cases; source checker reports blocked fetches. |
+| 1.5.0 | 2026-12-28 | NY tax benefit recapture (first worksheet per status, NYAGI above $25,000,000); server instructions to collect every fact before one calculation; planner takes ISO spread, blindness, medical, and mortgage facts; every NY schedule and credit row checked against DTF; 20-minute npm wait. |

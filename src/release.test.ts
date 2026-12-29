@@ -79,12 +79,14 @@ describe("secure release workflow", () => {
     expect(unpinned).toEqual([]);
   });
 
-  it("waits at least ten minutes for npm processing before failing", () => {
+  it("waits at least twenty minutes for npm processing before failing", () => {
     const workflow = readFileSync(".github/workflows/publish.yml", "utf8");
     const loop = /for attempt in \$\(seq 1 (\d+)\); do[\s\S]*?sleep (\d+)/.exec(workflow);
 
     expect(loop).not.toBeNull();
-    expect(Number(loop?.[1]) * Number(loop?.[2])).toBeGreaterThanOrEqual(600);
+    expect(Number(loop?.[1]) * Number(loop?.[2])).toBeGreaterThanOrEqual(1200);
+    const jobTimeout = /timeout-minutes: (\d+)/.exec(workflow);
+    expect(Number(jobTimeout?.[1]) * 60).toBeGreaterThanOrEqual(Number(loop?.[1]) * Number(loop?.[2]) + 900);
   });
 });
 

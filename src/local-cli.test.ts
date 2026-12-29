@@ -170,6 +170,26 @@ describe("local taxpayer facts CLI", () => {
     });
   });
 
+  it("maps blindness, ISO, medical, and mortgage answers to their facts", () => {
+    expect(buildTaxpayerFactsFromAnswers({
+      taxYear: "2026",
+      filingStatus: "married_filing_jointly",
+      w2: "150000",
+      isoExerciseSpread: "40000",
+      medicalExpenses: "15000",
+      mortgageInterest: "12000",
+      blind: "yes",
+      spouseBlind: "no",
+    })).toEqual({
+      schemaVersion: "1.0",
+      taxYear: 2026,
+      filingStatus: "married_filing_jointly",
+      income: { w2: 150000, isoExerciseSpread: 40000 },
+      deductions: { medicalExpenses: 15000, mortgageInterest: 12000 },
+      family: { blind: true, spouseBlind: false },
+    });
+  });
+
   it("preserves explicit zero taxable retirement distributions", () => {
     const facts = buildTaxpayerFactsFromAnswers({
       taxYear: "2026",

@@ -36,6 +36,9 @@ const IncomeSchema = z.object({
   retirementDistributions: z.number().min(0).optional(),
   taxableRetirementDistributions: z.number().min(0).optional(),
   earlyRetirementDistributionSubjectToPenalty: z.number().min(0).optional(),
+  isoExerciseSpread: z.number().min(0).optional().describe(
+    "AMT only (Form 6251 line 2i): bargain element of incentive stock options exercised and held at year end; not regular taxable income",
+  ),
 }).strict().describe(
   "Annual income facts. Qualified dividends are included in ordinary dividends.",
 );
@@ -43,7 +46,13 @@ const IncomeSchema = z.object({
 const DeductionsSchema = z.object({
   aboveTheLine: z.number().min(0).optional(),
   itemized: z.number().min(0).optional().describe(
-    "Schedule A total after the SALT cap and medical floor, before the TY2026 charitable floor and IRC 68 limit",
+    "Other Schedule A deductions after the SALT cap, before the TY2026 charitable floor and IRC 68 limit; exclude medicalExpenses and mortgageInterest",
+  ),
+  medicalExpenses: z.number().min(0).optional().describe(
+    "Unreimbursed medical and dental expenses before the 7.5% of AGI floor (IRC 213(a)); the engine applies the floor; not included in itemized",
+  ),
+  mortgageInterest: z.number().min(0).optional().describe(
+    "Deductible home mortgage interest (Schedule A line 8), within the acquisition debt limit; not included in itemized",
   ),
   itemizedCharitable: z.number().min(0).optional().describe(
     "TY2026+: charitable portion of itemized, for the 0.5% of AGI floor",
@@ -79,6 +88,10 @@ const FamilySchema = z.object({
   ),
   age65OrOlder: z.boolean().optional(),
   spouseAge65OrOlder: z.boolean().optional(),
+  blind: z.boolean().optional().describe("Taxpayer was blind at year end (additional standard deduction)"),
+  spouseBlind: z.boolean().optional().describe(
+    "Married filing jointly only: spouse was blind at year end",
+  ),
 }).strict();
 
 const EducationSchema = z.object({

@@ -36,13 +36,15 @@ Files are limited to 1 MiB and symbolic links are rejected. Newly generated file
 
 | Group | Purpose |
 | --- | --- |
-| `income` | W-2, self-employment, investment, Social Security, retirement, and other annual income facts. |
-| `deductions` | Above-the-line adjustments and an already-limited eligible itemized total. |
-| `family` | Separate CTC, ODC, and EITC dependent counts plus required Schedule 8812 facts. |
+| `income` | W-2, self-employment, investment, Social Security, retirement, and other annual income facts, plus the AMT-only ISO exercise spread. |
+| `deductions` | Above-the-line adjustments, medical expenses before the 7.5% of AGI floor, deductible mortgage interest, and other itemized deductions after the SALT cap. |
+| `family` | Separate CTC, ODC, and EITC dependent counts, required Schedule 8812 facts, and age and blindness for the additional standard deduction. |
 | `education` | AOTC and Lifetime Learning Credit planning facts. |
 | `business` | QBI, SSTB, W-2 wage, and qualified-property limitation facts. |
 | `payments` | Federal withholding, state withholding, and estimated payments. |
 | `stateCode` | Optional exact-year supported state estimate. |
+
+The planner reduces medical expenses by 7.5% of AGI and adds them and mortgage interest to `deductions.itemized`, so do not include either in that total. Spouse blindness is accepted only for married filing jointly.
 
 Qualified dividends must be included in ordinary dividends. Gross and taxable retirement distributions must both be supplied. QBI planning requires SSTB status, W-2 wages, and qualified-property basis, including verified zero values.
 

@@ -4,7 +4,11 @@ import {
   calculateStateTaxForFederal,
   UnsupportedStateTaxCalculationError,
 } from "../calculators/state-tax-calculator.js";
-import { calculateEmployeeFica, calculateTax } from "../calculators/tax-calculator.js";
+import {
+  calculateEmployeeFica,
+  calculateTax,
+  type TaxInput,
+} from "../calculators/tax-calculator.js";
 import { TaxInputValidationError } from "../calculators/validation.js";
 import {
   FilingStatusSchema,
@@ -12,6 +16,9 @@ import {
 } from "../facts/taxpayer-facts.js";
 import { getStateCalculationInfo } from "../data/state-taxes.js";
 import { getTaxYearData } from "../data/tax-brackets.js";
+
+// IRC 213(a): medical and dental expenses are deductible above 7.5% of AGI.
+const MEDICAL_EXPENSE_AGI_FLOOR_RATE = 0.075;
 
 export const PLAN_CONTRACT_VERSION = "1.0";
 
@@ -206,6 +213,14 @@ export function buildTaxPlan(
     );
   }
 
+  if (params.family?.spouseBlind && params.filingStatus !== "married_filing_jointly") {
+    fail(
+      "INVALID_INPUT",
+      "Spouse blindness applies only to married filing jointly.",
+      "Remove spouseBlind, or use married_filing_jointly if the spouse files jointly.",
+    );
+  }
+
   if (params.business
     && (params.business.isSstb === undefined
       || params.business.w2Wages === undefined
@@ -245,9 +260,11 @@ export function buildTaxPlan(
   const investmentIncomeForEitc = netInvestmentIncome
     + (income.taxExemptInterest ?? 0);
 
+  const medicalExpenses = params.deductions?.medicalExpenses;
+  let medicalExpenseDeduction: number | undefined;
   let federalResult;
   try {
-    federalResult = calculateTax({
+    const engineInput: TaxInput = {
       taxYear: params.taxYear,
       filingStatus: params.filingStatus,
       grossIncome: calculatorGrossIncome,
@@ -271,7 +288,6 @@ export function buildTaxPlan(
         income.earlyRetirementDistributionSubjectToPenalty,
       netInvestmentIncome,
       aboveTheLineDeductions: params.deductions?.aboveTheLine,
-      itemizedDeductions: params.deductions?.itemized,
       itemizedCharitableContributions: params.deductions?.itemizedCharitable,
       stateTaxDeducted: params.deductions?.itemizedStateAndLocalTaxes,
       charitableCashContributions: params.deductions?.nonItemizerCashCharitable,
@@ -280,6 +296,9 @@ export function buildTaxPlan(
       qualifiedVehicleLoanInterest: params.deductions?.qualifiedVehicleLoanInterest,
       age65OrOlder: params.family?.age65OrOlder,
       spouseAge65OrOlder: params.family?.spouseAge65OrOlder,
+      blind: params.family?.blind,
+      spouseBlind: params.family?.spouseBlind,
+      isoExerciseSpread: income.isoExerciseSpread,
       forceItemizedDeductions: params.deductions?.forceItemized,
       dependentCareExpenses: params.family?.dependentCareExpenses,
       dependentCareQualifyingIndividuals: params.family?.dependentCareQualifyingIndividuals,
@@ -301,6 +320,30 @@ export function buildTaxPlan(
       qualifiedBusinessPropertyBasis: params.business?.qualifiedPropertyBasis,
       qualifiedBusinessIsSstb: params.business?.isSstb,
       qualifiedBusinessMaterialParticipation: params.business?.materialParticipation,
+    };
+    if (medicalExpenses !== undefined) {
+      // AGI does not depend on itemized deductions, so a pass without them gives the floor's base.
+      const { adjustedGrossIncome } = calculateTax({
+        ...engineInput,
+        itemizedCharitableContributions: undefined,
+        stateTaxDeducted: undefined,
+        forceItemizedDeductions: undefined,
+      });
+      medicalExpenseDeduction = Math.max(
+        0,
+        medicalExpenses - adjustedGrossIncome * MEDICAL_EXPENSE_AGI_FLOOR_RATE,
+      );
+    }
+    const itemizedParts = [
+      params.deductions?.itemized,
+      params.deductions?.mortgageInterest,
+      medicalExpenseDeduction,
+    ];
+    federalResult = calculateTax({
+      ...engineInput,
+      itemizedDeductions: itemizedParts.every((part) => part === undefined)
+        ? undefined
+        : itemizedParts.reduce<number>((sum, part) => sum + (part ?? 0), 0),
     });
   } catch (error) {
     if (error instanceof TaxInputValidationError) {
@@ -393,7 +436,7 @@ export function buildTaxPlan(
   const assumptions = [
     "All inputs are annual US-dollar amounts supplied by the user.",
     "CTC, ODC, and EITC dependent counts have each been verified under their separate eligibility tests.",
-    "Any supplied itemized deduction is after the SALT cap and medical floor; the engine applies the TY2026 charitable floor and IRC 68 limit.",
+    "deductions.itemized is after the SALT cap and excludes medical expenses and mortgage interest, which are supplied separately; the engine applies the 7.5% of AGI medical floor, the TY2026 charitable floor, and the IRC 68 limit.",
     "State estimates start from federal AGI, subtract taxable Social Security and retirement income the profile declares excluded, and use only exact-year profiles.",
   ];
   const warnings = [...federalResult.limitations];
@@ -432,6 +475,11 @@ export function buildTaxPlan(
       amount: federalResult.adjustedGrossIncome,
       description: "Gross income after modeled above-the-line adjustments and taxable-benefit rules.",
     },
+    ...(medicalExpenseDeduction === undefined ? [] : [{
+      step: "medical_expense_deduction",
+      amount: medicalExpenseDeduction,
+      description: "Medical and dental expenses above 7.5% of AGI (IRC 213(a)), included in itemized deductions.",
+    }]),
     {
       step: "deduction",
       amount: federalResult.deductionAmount,

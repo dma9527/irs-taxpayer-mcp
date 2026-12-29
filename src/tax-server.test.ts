@@ -1,0 +1,100 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { describe, expect, it } from "vitest";
+import { createTaxServer } from "./tax-server.js";
+
+interface ConnectedServer {
+  instructions: string;
+  toolInputFields: Map<string, Set<string>>;
+}
+
+function collectFieldNames(schema: unknown, names: Set<string>): void {
+  if (typeof schema !== "object" || schema === null) return;
+  if ("properties" in schema && typeof schema.properties === "object" && schema.properties !== null) {
+    for (const [name, child] of Object.entries(schema.properties)) {
+      names.add(name);
+      collectFieldNames(child, names);
+    }
+  }
+  if ("items" in schema) collectFieldNames(schema.items, names);
+}
+
+async function connect(): Promise<ConnectedServer> {
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  await createTaxServer().connect(serverTransport);
+  const client = new Client({ name: "instructions-test", version: "1.0.0" });
+  await client.connect(clientTransport);
+  const instructions = client.getInstructions() ?? "";
+  const { tools } = await client.listTools();
+  await client.close();
+
+  const toolInputFields = new Map<string, Set<string>>();
+  for (const tool of tools) {
+    const names = new Set<string>();
+    collectFieldNames(tool.inputSchema, names);
+    toolInputFields.set(tool.name, names);
+  }
+  return { instructions, toolInputFields };
+}
+
+describe("server instructions", () => {
+  it("are sent to clients during initialization and stay short", async () => {
+    const { instructions } = await connect();
+
+    expect(instructions.length).toBeGreaterThan(200);
+    expect(instructions.length).toBeLessThanOrEqual(1500);
+  });
+
+  it("require collecting every fact before one complete calculation", async () => {
+    const { instructions } = await connect();
+
+    expect(instructions).toMatch(/collect every relevant fact before calculating/i);
+    expect(instructions).toMatch(/never add, subtract, or combine numbers from separate tool results/i);
+    expect(instructions).toMatch(/ask the user for the missing fact/i);
+  });
+
+  it("name only tools that exist", async () => {
+    const { instructions, toolInputFields } = await connect();
+    const mentioned = instructions.match(/\b[a-z]+(?:_[a-z0-9]+)+\b/g) ?? [];
+
+    expect(mentioned.length).toBeGreaterThan(0);
+    for (const toolName of mentioned) {
+      expect(toolInputFields.has(toolName), `${toolName} is not a registered tool`).toBe(true);
+    }
+  });
+
+  it.each([
+    ["calculate_federal_tax", "netInvestmentIncome", /rents, royalties, or passive activities/],
+    ["generate_full_tax_report", "stateLocalTaxesPaid", /before the SALT cap/],
+  ])("route %s for facts it accepts: %s", async (toolName, fieldName, phrase) => {
+    const { instructions, toolInputFields } = await connect();
+
+    expect(instructions).toMatch(phrase);
+    expect(toolInputFields.get(toolName)?.has(fieldName)).toBe(true);
+    expect(toolInputFields.get("generate_tax_plan")?.has(fieldName)).toBe(false);
+  });
+
+  it.each(["isoExerciseSpread", "blind", "spouseBlind", "medicalExpenses", "mortgageInterest"])(
+    "let generate_tax_plan take %s directly",
+    async (fieldName) => {
+      const { toolInputFields } = await connect();
+
+      expect(toolInputFields.get("generate_tax_plan")?.has(fieldName)).toBe(true);
+    },
+  );
+
+  it("state the privacy boundary and the no-model path", async () => {
+    const { instructions } = await connect();
+
+    expect(instructions).toMatch(/model provider/i);
+    expect(instructions).toContain("irs-taxpayer-mcp intake");
+    expect(instructions).toMatch(/not tax preparation or filing/i);
+  });
+
+  it("avoid forbidden punctuation and words", async () => {
+    const { instructions } = await connect();
+
+    expect(instructions).not.toMatch(/[\u2013\u2014\u2190-\u21FF]/);
+    expect(instructions).not.toMatch(/comprehensive/i);
+  });
+});

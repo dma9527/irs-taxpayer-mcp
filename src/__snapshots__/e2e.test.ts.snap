@@ -5431,7 +5431,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
               "type": "boolean",
             },
             "itemized": {
-              "description": "Schedule A total after the SALT cap and medical floor, before the TY2026 charitable floor and IRC 68 limit",
+              "description": "Other Schedule A deductions after the SALT cap, before the TY2026 charitable floor and IRC 68 limit; exclude medicalExpenses and mortgageInterest",
               "minimum": 0,
               "type": "number",
             },
@@ -5442,6 +5442,16 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
             },
             "itemizedStateAndLocalTaxes": {
               "description": "State and local taxes included in itemized after the SALT cap; added back for AMT (Form 6251 line 2a)",
+              "minimum": 0,
+              "type": "number",
+            },
+            "medicalExpenses": {
+              "description": "Unreimbursed medical and dental expenses before the 7.5% of AGI floor (IRC 213(a)); the engine applies the floor; not included in itemized",
+              "minimum": 0,
+              "type": "number",
+            },
+            "mortgageInterest": {
+              "description": "Deductible home mortgage interest (Schedule A line 8), within the acquisition debt limit; not included in itemized",
               "minimum": 0,
               "type": "number",
             },
@@ -5494,6 +5504,10 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
             "age65OrOlder": {
               "type": "boolean",
             },
+            "blind": {
+              "description": "Taxpayer was blind at year end (additional standard deduction)",
+              "type": "boolean",
+            },
             "dependentCareBenefitsExcluded": {
               "minimum": 0,
               "type": "number",
@@ -5535,6 +5549,10 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
             "spouseAge65OrOlder": {
               "type": "boolean",
             },
+            "spouseBlind": {
+              "description": "Married filing jointly only: spouse was blind at year end",
+              "type": "boolean",
+            },
             "spouseEarnedIncome": {
               "description": "MFJ only: spouse's earned income, already included in household income",
               "minimum": 0,
@@ -5557,6 +5575,11 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
           "description": "Annual income facts. Qualified dividends are included in ordinary dividends.",
           "properties": {
             "earlyRetirementDistributionSubjectToPenalty": {
+              "minimum": 0,
+              "type": "number",
+            },
+            "isoExerciseSpread": {
+              "description": "AMT only (Form 6251 line 2i): bargain element of incentive stock options exercised and held at year end; not regular taxable income",
               "minimum": 0,
               "type": "number",
             },

@@ -254,10 +254,13 @@ export function buildTaxpayerFactsFromAnswers(
     taxableRetirementDistributions,
     earlyRetirementDistributionSubjectToPenalty:
       optionalNumber(answers.earlyRetirementDistributionSubjectToPenalty),
+    isoExerciseSpread: optionalNumber(answers.isoExerciseSpread),
   });
   const deductions = compactObject({
     aboveTheLine: optionalNumber(answers.aboveTheLine),
     itemized: optionalNumber(answers.itemized),
+    medicalExpenses: optionalNumber(answers.medicalExpenses),
+    mortgageInterest: optionalNumber(answers.mortgageInterest),
     itemizedCharitable: optionalNumber(answers.itemizedCharitable),
     itemizedStateAndLocalTaxes: optionalNumber(answers.itemizedStateAndLocalTaxes),
     nonItemizerCashCharitable: optionalNumber(answers.nonItemizerCashCharitable),
@@ -282,6 +285,8 @@ export function buildTaxpayerFactsFromAnswers(
     spouseEarnedIncome: optionalNumber(answers.spouseEarnedIncome),
     age65OrOlder: optionalBoolean(answers.age65OrOlder),
     spouseAge65OrOlder: optionalBoolean(answers.spouseAge65OrOlder),
+    blind: optionalBoolean(answers.blind),
+    spouseBlind: optionalBoolean(answers.spouseBlind),
   });
   const education = compactObject({
     aotcStudentQualifiedExpenses:
@@ -359,8 +364,11 @@ async function collectIntakeAnswers(io: LocalCommandIO) {
     "Early-distribution amount subject to additional tax",
     "0",
   );
+  await ask("isoExerciseSpread", "ISO exercise spread held at year end, for AMT only", "0");
   await ask("aboveTheLine", "Above-the-line deductions", "0");
-  await ask("itemized", "Eligible itemized deduction total", "0");
+  await ask("medicalExpenses", "Unreimbursed medical and dental expenses, before the 7.5% of AGI floor", "0");
+  await ask("mortgageInterest", "Deductible home mortgage interest", "0");
+  await ask("itemized", "Other itemized deductions after the SALT cap, excluding medical and mortgage interest", "0");
   await ask("itemizedCharitable", "Charitable gifts included in the itemized total", "0");
   await ask("itemizedStateAndLocalTaxes", "State and local taxes included in the itemized total, after the SALT cap", "0");
   await ask("nonItemizerCashCharitable", "Cash gifts to public charities if you take the standard deduction (TY2026+)", "0");
@@ -384,6 +392,8 @@ async function collectIntakeAnswers(io: LocalCommandIO) {
   await ask("spouseEarnedIncome", "For MFJ, spouse's earned income (included above)", "0");
   await ask("age65OrOlder", "Were you 65 or older at year end? yes or no", "no");
   await ask("spouseAge65OrOlder", "For MFJ, was your spouse 65 or older? yes or no", "no");
+  await ask("blind", "Were you blind at year end? yes or no", "no");
+  await ask("spouseBlind", "For MFJ, was your spouse blind at year end? yes or no", "no");
   await ask(
     "aotcStudentQualifiedExpenses",
     "AOTC expenses per student, comma-separated",

@@ -107,18 +107,39 @@ NY[M] = NY[S]
 for label, rows in NY.items():
     for (floor, base, rate), (next_floor, next_base, _) in zip(rows, rows[1:]):
         assert abs(base + (next_floor - floor) * rate - next_base) <= 1, f"NY {label} base at {next_floor}"
+def ny_tax(taxable, rows):
+    """'If line 5 is over ... but not over': the row whose floor the amount exceeds (the first row at zero)."""
+    floor, base, rate = ([row for row in rows if taxable > row[0]] or rows[:1])[-1]
+    return base + (taxable - floor) * rate
+
+
+# IT-2105-I (2026) worksheets 2-5 (joint), 8-10 (single, MFS), 13-15 (HoH): (taxable income over, recapture base, incremental benefit).
+NY_RECAPTURE = {
+    J: [(161550, 333, 807), (323200, 1140, 3071), (2155350, 4211, 60350), (5000000, 64561, 32500)],
+    S: [(215400, 567, 2047), (1077550, 2614, 30172), (5000000, 32786, 32500)],
+    H: [(269300, 787, 2559), (1616450, 3346, 45260), (5000000, 48606, 32500)],
+}
+NY_RECAPTURE[M] = NY_RECAPTURE[S]
+# Each base is the benefit of the lower rates at the worksheet floor, and each increment completes it at the next floor:
+# rate x floor - schedule(floor) - base, where rate is the bracket rate in force just above the floor.
+for label, rows in NY_RECAPTURE.items():
+    first_rate = .054 if label == J else .059
+    previous_floor, previous_rate, accumulated = None, first_rate, 0
+    for over, recapture_base, increment in rows:
+        expected_base = previous_rate * over - ny_tax(over, NY[label]) if previous_floor is None else accumulated
+        assert abs(expected_base - recapture_base) <= 1, f"NY {label} recapture base at {over}"
+        rate_above = [rate for floor, _, rate in NY[label] if floor <= over][-1]
+        next_floor = ([floor for floor, _, _ in NY[label] if floor > over] or [25000000])[0]
+        expected_increment = rate_above * next_floor - ny_tax(next_floor, NY[label]) - recapture_base
+        assert abs(expected_increment - increment) <= 1, f"NY {label} incremental benefit at {over}: {expected_increment}"
+        previous_floor, accumulated = over, recapture_base + increment
+
 # IT-201-I household credit tables 1 (single) and 2 (one person for HoH, two for joint), no dependents: (not over, credit).
 NY_HOUSEHOLD_CREDIT = {
     S: [(5000, 75), (6000, 60), (7000, 50), (20000, 45), (25000, 40), (28000, 20)],
     J: [(5000, 105), (6000, 90), (7000, 80), (20000, 75), (22000, 70), (25000, 60), (28000, 45), (32000, 25)],
     H: [(5000, 90), (6000, 75), (7000, 65), (20000, 60), (22000, 60), (25000, 50), (28000, 40), (32000, 20)],
 }
-
-
-def ny_tax(taxable, rows):
-    """'If line 5 is over ... but not over': the row whose floor the amount exceeds (the first row at zero)."""
-    floor, base, rate = ([row for row in rows if taxable > row[0]] or rows[:1])[-1]
-    return base + (taxable - floor) * rate
 
 
 # Code of Virginia 58.1-320, one schedule for every status.
@@ -252,10 +273,14 @@ def work(state, status, income, agi=None):
             # IT-2105-I (2026) worksheets 1 (joint 5.40%, taxable up to 161,550), 7 (single and MFS 5.90%,
             # up to 215,400), and 12 (HoH 5.90%, up to 269,300).
             rate, limit = {J: (.054, 161550), S: (.059, 215400), M: (.059, 215400), H: (.059, 269300)}[status]
-            if taxable > limit:
-                raise LookupError("later recapture worksheets not modeled")
+            later = [row for row in NY_RECAPTURE[status] if taxable > row[0]]
             flat = taxable * rate
-            if nyagi >= 157650:
+            if later:
+                over, recapture_base, increment = later[-1]
+                fraction = round(min(nyagi - over, 50000) / 50000, 4)
+                lines.append(f"Recapture worksheet over {over}: schedule {gross:.2f} + {recapture_base} + {increment} x {fraction}")
+                gross = gross + recapture_base + increment * fraction
+            elif nyagi >= 157650:
                 gross = flat
                 lines.append(f"Recapture: NYAGI {nyagi} at or above 157,650, {rate} x {taxable}")
             else:
@@ -344,7 +369,8 @@ for state in STATES:
 # New York levels around the household credit tiers, the bracket floors, and the recapture worksheet limits.
 for status in STATUSES:
     for income in [4000, 5000, 6500, 12000, 19500, 21500, 23000, 26500, 30000, 32000, 32001, 40000, 52000, 70000, 98000, 107650, 107651,
-                   110000, 125000, 157649, 157650, 177600, 177601, 200000, 223400, 223401, 280500, 280501, 30000000]:
+                   110000, 125000, 157649, 157650, 177600, 177601, 200000, 223400, 223401, 280500, 280501, 300000, 400000, 1100000,
+                   1700000, 2200000, 3000000, 6000000, 24999999, 30000000]:
         facts = {"state": "NY", "status": status, "income": income}
         for social_security in (0, 15000):
             if social_security > income:

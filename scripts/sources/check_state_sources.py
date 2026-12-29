@@ -16,7 +16,7 @@ from pypdf import PdfReader
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
 
 
-def fetch(url, path):
+def fetch(url, path, layout=False):
     """Return the page text, or None when the site refuses the request (HTTP error or bot challenge)."""
     status = subprocess.run(["curl", "-sSL", "-A", UA, "--max-time", "90", "-o", path, "-w", "%{http_code}", url],
                             check=True, capture_output=True, text=True).stdout
@@ -28,7 +28,7 @@ def fetch(url, path):
         reader = PdfReader(path, strict=False)
         if reader.is_encrypted:
             reader.decrypt("")
-        text = " ".join(page.extract_text() or "" for page in reader.pages)
+        text = " ".join((page.extract_text(extraction_mode="layout") if layout else page.extract_text()) or "" for page in reader.pages)
     else:
         raw = open(path, errors="ignore").read()
         if "<title>Just a moment...</title>" in raw:
@@ -50,6 +50,8 @@ SOURCES = {
            ['8,500 11,700 $ 332 plus 4.40%', '11,700 13,900 473 plus 5.15%', '13,900 80,650 586 plus 5.40%', '80,650 215,400 4,191 plus 5.90%', '215,400 1,077,550 12,141 plus 6.85%', '1,077,550 5,000,000 71,198 plus 9.65%', '5,000,000 25,000,000 449,714 plus 10.3%', '25,000,000 2,509,714 plus 10.9%', '17,150 23,600 $ 669 plus 4.40%', '23,600 27,900 953 plus 5.15%', '27,900 161,550 1,174 plus 5.40%', '161,550 323,200 8,391 plus 5.90%', '323,200 2,155,350 17,928 plus 6.85%', '2,155,350 5,000,000 143,430 plus 9.65%', '5,000,000 25,000,000 417,939 plus 10.3%', '25,000,000 2,477,939 plus 10.9%', '12,800 17,650 $ 499 plus 4.40%', '17,650 20,900 712 plus 5.15%', '20,900 107,650 879 plus 5.40%', '107,650 269,300 5,564 plus 5.90%', '269,300 1,616,450 15,101 plus 6.85%', '1,616,450 5,000,000 107,381 plus 9.65%', '5,000,000 25,000,000 433,894 plus 10.3%', '25,000,000 2,493,894 plus 10.9%']),
     "NY-credit-rows": ("https://www.tax.ny.gov/pdf/current_forms/it/it201i.pdf",
            ['$ 5,000 $75', '$ 5,000 $90 105', '5,000 6,000 60', '6,000 7,000 50', '7,000 20,000 45', '20,000 25,000 40', '25,000 28,000 20', '5,000 6,000 75 90', '6,000 7,000 65 80', '7,000 20,000 60 75', '20,000 22,000 60 70', '22,000 25,000 50 60', '25,000 28,000 40 45', '28,000 32,000 20 25']),
+    "NY-recapture-amounts": ("https://www.tax.ny.gov/pdf/current_forms/it/it2105i.pdf",
+           ['Recapture Base amount 4. 333', 'Incremental Benefit amount 5. 807', 'Recapture Base amount 4. 1,140', 'Incremental Benefit amount 5. 3,071', 'Recapture Base amount 4. 4,211', 'Incremental Benefit amount 5. 60,350', 'Recapture Base amount 4. 64,561', 'Incremental Benefit amount 5. 32,500', 'Recapture Base amount 4. 567', 'Incremental Benefit amount 5. 2,047', 'Recapture Base amount 4. 2,614', 'Incremental Benefit amount 5. 30,172', 'Recapture Base amount 4. 32,786', 'Recapture Base amount 4. 787', 'Incremental Benefit amount 5. 2,559', 'Recapture Base amount 4. 3,346', 'Incremental Benefit amount 5. 45,260', 'Recapture Base amount 4. 48,606'], "layout"),
     "NY-credit": ("https://www.tax.ny.gov/pdf/current_forms/it/it201i.pdf",
            ["household credit table 1", "28,000 32,000 20 25 30", "7,000 20,000 60 75 90", "20,000 22,000 60 70 80", "25,000 28,000 40 45 50"]),
     "NY-SS": ("https://www.tax.ny.gov/pdf/2025/inc/it201_2025_fill_in.pdf", ["Taxable amount of Social Security benefits (from line 15)"]),
@@ -126,8 +128,8 @@ def compact(value):
 
 missing_total = 0
 blocked = []
-for code, (url, needles) in SOURCES.items():
-    text = fetch(url, f"/tmp/src/check-{code}")
+for code, (url, needles, *mode) in SOURCES.items():
+    text = fetch(url, f"/tmp/src/check-{code}", layout=mode == ["layout"])
     if text is None:
         blocked.append(code)
         print(f"{code:13} fetch blocked; check {url} in a browser")

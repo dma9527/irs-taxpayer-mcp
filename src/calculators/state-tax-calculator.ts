@@ -38,6 +38,8 @@ export interface StateTaxInput {
   federalTaxableIncome?: number;
   /** Components already included in incomeBeforeDeductions; missing amounts mean zero. */
   incomeComposition?: StateIncomeComposition;
+  /** Dependents claimed on the return; used where the profile defines dependent rules, otherwise ignored. */
+  dependents?: number;
 }
 
 export interface StateIncomeComposition {
@@ -46,6 +48,8 @@ export interface StateIncomeComposition {
   /** Part of taxableRetirementDistributions subject to the federal 10% early-distribution tax. */
   earlyRetirementDistributionSubjectToPenalty?: number;
   netLongTermCapitalGain?: number;
+  /** ISO exercise spread (a federal AMT preference); fails closed in states with their own AMT. */
+  isoExerciseSpread?: number;
 }
 
 export interface StateTaxResult {
@@ -125,6 +129,11 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
       );
     }
   }
+  if ((input.incomeComposition?.isoExerciseSpread ?? 0) > 0 && state.stateAlternativeMinimumTax) {
+    throw new UnsupportedStateTaxCalculationError(
+      `${state.name} TY${input.taxYear} alternative minimum tax on an ISO exercise spread (${state.stateAlternativeMinimumTax}) is not modeled`,
+    );
+  }
   if (state.incomeBase === "federal_taxable_income") {
     if (input.federalTaxableIncome === undefined) {
       throw new UnsupportedStateTaxCalculationError(
@@ -166,6 +175,8 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
     );
   }
   let deduction = override?.standardDeduction ?? pick(state.standardDeduction) ?? 0;
+  const dependents = input.dependents ?? 0;
+  deduction += (state.dependentExemption ?? 0) * dependents;
   const exemptionIncomeLimit = override?.exemptionIncomeLimit ?? pick(state.exemptionIncomeLimit) ?? Infinity;
   const personalExemption = override?.personalExemption ?? pick(state.personalExemption);
   if (personalExemption !== undefined && incomeBeforeDeductions <= exemptionIncomeLimit) {
@@ -199,7 +210,7 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
     }
     tax = calculateGraduatedTax(adjustedIncome, brackets);
     if (state.taxBenefitRecapture) {
-      tax = applyTaxBenefitRecapture(tax, stateIncome, adjustedIncome, state, override, status === "married", input.taxYear);
+      tax = applyTaxBenefitRecapture(tax, stateIncome, adjustedIncome, state, override, status === "married");
     }
   }
 
@@ -221,7 +232,11 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
     ?? (state.incomeTieredCredit && (status === "married" ? state.incomeTieredCredit.married : state.incomeTieredCredit.single));
   if (creditTiers) {
     const tier = creditTiers.find(({ maxIncome }) => incomeBeforeDeductions <= maxIncome);
-    tax = Math.max(0, tax - (tier?.amount ?? 0));
+    if (tier) {
+      const people = 1 + (status === "married" ? 1 : 0) + dependents;
+      const extra = Math.max(0, people - tier.amounts.length) * (tier.beyondLast ?? 0);
+      tax = Math.max(0, tax - (tier.amounts[Math.min(people, tier.amounts.length) - 1] + extra));
+    }
   }
 
   return {
@@ -286,7 +301,7 @@ function excludedFederalIncome(
   return excluded;
 }
 
-/** New York tax benefit recapture (IT-2105-I tax computation worksheets 1, 7, 12 and the over-$25,000,000 rule). */
+/** New York tax benefit recapture (IT-2105-I 2026 tax computation worksheets 1 to 16). */
 function applyTaxBenefitRecapture(
   scheduleTax: number,
   stateAgi: number,
@@ -294,23 +309,22 @@ function applyTaxBenefitRecapture(
   state: StateCalculationInfo,
   override: FilingStatusOverride | undefined,
   joint: boolean,
-  taxYear: number,
 ): number {
   const recapture = state.taxBenefitRecapture;
   if (!recapture || stateAgi <= recapture.agiThreshold) return scheduleTax;
   if (stateAgi > recapture.allIncomeAgi) return taxableIncome * state.topRate;
-  const maxTaxableIncome = override?.taxBenefitRecapture?.maxTaxableIncome
-    ?? (joint ? recapture.maxTaxableIncome.married : recapture.maxTaxableIncome.single);
-  if (taxableIncome > maxTaxableIncome) {
-    throw new UnsupportedStateTaxCalculationError(
-      `${state.name} TY${taxYear} taxable income above $${maxTaxableIncome.toLocaleString("en-US")} with NYAGI above $${recapture.agiThreshold.toLocaleString("en-US")} is not modeled`,
-    );
+  const phaseIn = (excess: number) =>
+    Math.round((Math.min(excess, recapture.phaseInRange) / recapture.phaseInRange) * 10000) / 10000;
+  const worksheets = override?.taxBenefitRecapture?.worksheets
+    ?? (joint ? recapture.worksheets.married : recapture.worksheets.single);
+  const later = [...worksheets].reverse().find(({ over }) => taxableIncome > over);
+  if (later) {
+    return scheduleTax + later.recaptureBase + later.incrementalBenefit * phaseIn(stateAgi - later.over);
   }
   const flatRate = override?.taxBenefitRecapture?.flatRate ?? (joint ? recapture.flatRate.married : recapture.flatRate.single);
   const flatTax = taxableIncome * flatRate;
   if (stateAgi >= recapture.agiThreshold + recapture.phaseInRange) return flatTax;
-  const fraction = Math.round(((stateAgi - recapture.agiThreshold) / recapture.phaseInRange) * 10000) / 10000;
-  return scheduleTax + (flatTax - scheduleTax) * fraction;
+  return scheduleTax + (flatTax - scheduleTax) * phaseIn(stateAgi - recapture.agiThreshold);
 }
 
 function calculateGraduatedTax(income: number, brackets: StateBracket[]): number {
@@ -349,11 +363,13 @@ export function calculateStateTaxForFederal(
   taxYear: number,
   filingStatus: StateFilingStatus,
   federal: FederalResultForState,
+  context: { dependents?: number; isoExerciseSpread?: number } = {},
 ): StateTaxResult | null {
   return calculateStateTax({
     stateCode,
     taxYear,
     filingStatus,
+    dependents: context.dependents,
     incomeBeforeDeductions: federal.adjustedGrossIncome,
     federalTaxableIncome: federal.taxableIncome,
     incomeComposition: {
@@ -361,6 +377,7 @@ export function calculateStateTaxForFederal(
       taxableRetirementDistributions: federal.taxableRetirementDistributions,
       earlyRetirementDistributionSubjectToPenalty: federal.earlyRetirementDistributionSubjectToPenalty,
       netLongTermCapitalGain: federal.netLongTermCapitalGain,
+      isoExerciseSpread: context.isoExerciseSpread,
     },
   });
 }

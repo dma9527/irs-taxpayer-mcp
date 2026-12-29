@@ -20,10 +20,21 @@ export interface StateBracket {
   base?: number;
 }
 
-/** Credit amount for federal AGI up to and including maxIncome; the first matching tier wins, no match means zero. */
+/** Recapture worksheet that applies when taxable income is more than `over`. */
+export interface RecaptureWorksheet {
+  over: number;
+  recaptureBase: number;
+  incrementalBenefit: number;
+}
+
+/**
+ * Credit for federal AGI up to and including maxIncome; the first matching tier wins, no match means zero.
+ * amounts[i] is the credit for i + 1 people in the household; larger households add beyondLast per person.
+ */
 export interface IncomeTier {
   maxIncome: number;
-  amount: number;
+  amounts: number[];
+  beyondLast?: number;
 }
 
 export interface LocalTaxInfo {
@@ -52,18 +63,23 @@ export interface StateInfo {
   personalCredit?: { single: number; married: number };
   /** Credit reduced by reductionPerExemption per exemption for each step (or part) of federal AGI above agiThreshold. */
   personalCreditPhaseout?: { agiThreshold: { single: number; married: number }; step: number; reductionPerExemption: number };
-  /** Nonrefundable credit chosen by federal AGI tier (New York household credit). */
+  /** Exemption per dependent, applied when the caller passes a dependent count. */
+  dependentExemption?: number;
+  /** The state has its own alternative minimum tax; an ISO exercise spread fails closed. Value names the form. */
+  stateAlternativeMinimumTax?: string;
+  /** Nonrefundable credit chosen by federal AGI tier and household size (New York household credit). */
   incomeTieredCredit?: { single: IncomeTier[]; married: IncomeTier[] };
   /**
-   * New York tax benefit recapture, first worksheet only: above agiThreshold of state AGI the tax moves toward
-   * flatRate x taxable income over phaseInRange; above allIncomeAgi topRate applies to all taxable income.
-   * Taxable income above maxTaxableIncome (the later worksheets) fails closed.
+   * New York tax benefit recapture. Up to the first worksheet's `over`, the tax moves from the schedule toward
+   * flatRate x taxable income as state AGI rises through phaseInRange above agiThreshold. Above it, the worksheet
+   * with the highest `over` below taxable income adds recaptureBase plus incrementalBenefit x the phase-in fraction.
+   * Above allIncomeAgi topRate applies to all taxable income.
    */
   taxBenefitRecapture?: {
     agiThreshold: number;
     phaseInRange: number;
     flatRate: { single: number; married: number };
-    maxTaxableIncome: { single: number; married: number };
+    worksheets: { single: RecaptureWorksheet[]; married: RecaptureWorksheet[] };
     allIncomeAgi: number;
   };
   /** TY2026+: verified HoH and MFS rules. A missing key makes those statuses fail closed; {} means single amounts apply. */
@@ -103,7 +119,7 @@ export interface FilingStatusOverride {
   personalCredit?: number;
   personalCreditPhaseout?: { agiThreshold: number; step: number };
   incomeTieredCredit?: IncomeTier[];
-  taxBenefitRecapture?: { flatRate: number; maxTaxableIncome: number };
+  taxBenefitRecapture?: { flatRate: number; worksheets: RecaptureWorksheet[] };
   maxModeledIncome?: number;
   /** Income at or below this is not modeled for the status, so the calculation fails closed. */
   minModeledIncome?: number;
@@ -179,7 +195,7 @@ export const STATE_TAX_DATA: Record<string, StateInfo> = {
       { min: 80490, max: 111732, rate: 0.06 }, { min: 111732, max: 141212, rate: 0.08 }, { min: 141212, max: 721318, rate: 0.093 },
       { min: 721318, max: 865574, rate: 0.103 }, { min: 865574, max: 1000000, rate: 0.113 }, { min: 1000000, max: 1442628, rate: 0.123 },
       { min: 1442628, max: null, rate: 0.133 },
-    ], standardDeduction: { single: 5540, married: 11080 }, notes: "TY2024 FTB rate schedules. The 1% mental-health tax starts at $1M for every filing status."
+    ], standardDeduction: { single: 5540, married: 11080 }, stateAlternativeMinimumTax: "FTB Schedule P (540)", notes: "TY2024 FTB rate schedules. The 1% mental-health tax starts at $1M for every filing status."
   },
   CT: {
     code: "CT", name: "Connecticut", taxType: "graduated", topRate: 0.0699, saltDeductionOnFederal: true, brackets: [
@@ -219,7 +235,7 @@ export const STATE_TAX_DATA: Record<string, StateInfo> = {
     code: "MN", name: "Minnesota", taxType: "graduated", topRate: 0.0985, saltDeductionOnFederal: true, brackets: [
       { min: 0, max: 30070, rate: 0.0535 }, { min: 30070, max: 98760, rate: 0.068 },
       { min: 98760, max: 183340, rate: 0.0785 }, { min: 183340, max: null, rate: 0.0985 },
-    ], standardDeduction: { single: 14575, married: 29150 }
+    ], standardDeduction: { single: 14575, married: 29150 }, stateAlternativeMinimumTax: "Minnesota Schedule M1MT"
   },
   MO: {
     code: "MO", name: "Missouri", taxType: "graduated", topRate: 0.048, saltDeductionOnFederal: true, brackets: [
@@ -392,11 +408,21 @@ const NY_2026_HEAD = ny([
   [0, 0, 0.039], [12800, 499, 0.044], [17650, 712, 0.0515], [20900, 879, 0.054], [107650, 5564, 0.059],
   [269300, 15101, 0.0685], [1616450, 107381, 0.0965], [5000000, 433894, 0.103], [25000000, 2493894, 0.109],
 ]);
-// IT-201 household credit tables 1 and 2 (Tax Law 606(b)) for one person (single, HoH) or two (joint), no dependents.
-const tiers = (rows: [number, number][]): IncomeTier[] => rows.map(([maxIncome, amount]) => ({ maxIncome, amount }));
-const NY_HOUSEHOLD_CREDIT_SINGLE = tiers([[5000, 75], [6000, 60], [7000, 50], [20000, 45], [25000, 40], [28000, 20]]);
-const NY_HOUSEHOLD_CREDIT_JOINT = tiers([[5000, 105], [6000, 90], [7000, 80], [20000, 75], [22000, 70], [25000, 60], [28000, 45], [32000, 25]]);
-const NY_HOUSEHOLD_CREDIT_HEAD = tiers([[5000, 90], [6000, 75], [7000, 65], [20000, 60], [22000, 60], [25000, 50], [28000, 40], [32000, 20]]);
+// IT-2105-I (2026) worksheets 2 to 5 (joint), 8 to 10 (single, MFS), and 13 to 15 (HoH): taxable income over, base, increment.
+const recapture = (rows: [number, number, number][]): RecaptureWorksheet[] =>
+  rows.map(([over, recaptureBase, incrementalBenefit]) => ({ over, recaptureBase, incrementalBenefit }));
+const NY_RECAPTURE_JOINT = recapture([[161550, 333, 807], [323200, 1140, 3071], [2155350, 4211, 60350], [5000000, 64561, 32500]]);
+const NY_RECAPTURE_SINGLE = recapture([[215400, 567, 2047], [1077550, 2614, 30172], [5000000, 32786, 32500]]);
+const NY_RECAPTURE_HEAD = recapture([[269300, 787, 2559], [1616450, 3346, 45260], [5000000, 48606, 32500]]);
+// IT-201 household credit tables 1 (single) and 2 (joint and HoH, by household size 1 to 7 plus each additional person), Tax Law 606(b).
+const NY_HOUSEHOLD_CREDIT_SINGLE: IncomeTier[] = [[5000, 75], [6000, 60], [7000, 50], [20000, 45], [25000, 40], [28000, 20]]
+  .map(([maxIncome, amount]) => ({ maxIncome, amounts: [amount] }));
+const NY_HOUSEHOLD_CREDIT_TABLE_2: IncomeTier[] = ([
+  [5000, [90, 105, 120, 135, 150, 165, 180], 15], [6000, [75, 90, 105, 120, 135, 150, 165], 15],
+  [7000, [65, 80, 95, 110, 125, 140, 155], 15], [20000, [60, 75, 90, 105, 120, 135, 150], 15],
+  [22000, [60, 70, 80, 90, 100, 110, 120], 10], [25000, [50, 60, 70, 80, 90, 100, 110], 10],
+  [28000, [40, 45, 50, 55, 60, 65, 70], 5], [32000, [20, 25, 30, 35, 40, 45, 50], 5],
+] as [number, number[], number][]).map(([maxIncome, amounts, beyondLast]) => ({ maxIncome, amounts, beyondLast }));
 
 // FTB 2026 Schedule Z (head of household) with the 1% Mental Health Services Tax above $1,000,000.
 const CA_2026_HEAD: StateBracket[] = [
@@ -724,23 +750,24 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         brackets: NY_2026_SINGLE,
         marriedBrackets: NY_2026_JOINT,
         standardDeduction: { single: 8000, married: 16050 },
-        incomeTieredCredit: { single: NY_HOUSEHOLD_CREDIT_SINGLE, married: NY_HOUSEHOLD_CREDIT_JOINT },
-        // IT-2105-I (2026) tax computation worksheets 1 (joint), 7 (single, MFS), and 12 (HoH).
+        dependentExemption: 1000,
+        incomeTieredCredit: { single: NY_HOUSEHOLD_CREDIT_SINGLE, married: NY_HOUSEHOLD_CREDIT_TABLE_2 },
+        // IT-2105-I (2026) tax computation worksheets 1 to 16.
         taxBenefitRecapture: {
           agiThreshold: 107650,
           phaseInRange: 50000,
           flatRate: { single: 0.059, married: 0.054 },
-          maxTaxableIncome: { single: 215400, married: 161550 },
+          worksheets: { single: NY_RECAPTURE_SINGLE, married: NY_RECAPTURE_JOINT },
           allIncomeAgi: 25000000,
         },
-        notes: "New York State tax only; New York City and Yonkers taxes are not modeled. Above $107,650 NYAGI the tax benefit recapture is applied from the first worksheet for each status (taxable income up to $215,400 single and MFS, $161,550 joint, $269,300 HoH); larger taxable income below $25,000,000 NYAGI returns an error. The rate schedule is used below $65,000, where IT-201 uses the Tax Table, so results can differ by a few dollars. The household credit uses the one-person (single, HoH) or two-person (joint) column, so filers with dependents get a smaller credit than the table allows, and filers who can be claimed as a dependent get a credit they cannot take. NYAGI is federal AGI less taxable Social Security; NY additions such as 414(h) contributions and other states' municipal bond interest are not added. Dependent exemptions ($1,000 each), the dependent filer standard deduction, itemized deductions, the pension and annuity exclusion, and the refundable NY earned income credit are not modeled",
+        notes: "New York State tax only; New York City and Yonkers taxes are not modeled. Above $107,650 NYAGI the tax benefit recapture worksheets apply. The rate schedule is used below $65,000, where IT-201 uses the Tax Table, so results can differ by a few dollars. Dependent exemptions ($1,000 each) and the household credit column for household size apply when the caller passes a dependent count (the planner does; estimate_state_tax assumes none, which understates the credit and overstates tax). Filers who can be claimed as a dependent get a credit they cannot take. NYAGI is federal AGI less taxable Social Security; NY additions such as 414(h) contributions and other states' municipal bond interest are not added. The dependent filer standard deduction, itemized deductions, the pension and annuity exclusion, and the refundable NY earned income credit are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", sources: ["https://www.tax.ny.gov/pdf/2025/inc/it201_2025_fill_in.pdf"] },
         filingStatusOverrides: {
           head_of_household: {
             brackets: NY_2026_HEAD,
             standardDeduction: 11200,
-            incomeTieredCredit: NY_HOUSEHOLD_CREDIT_HEAD,
-            taxBenefitRecapture: { flatRate: 0.059, maxTaxableIncome: 269300 },
+            incomeTieredCredit: NY_HOUSEHOLD_CREDIT_TABLE_2,
+            taxBenefitRecapture: { flatRate: 0.059, worksheets: NY_RECAPTURE_HEAD },
           },
           married_filing_separately: { minModeledIncome: 32000 },
         },

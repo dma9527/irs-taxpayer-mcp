@@ -364,9 +364,22 @@ describe("TY2026 state profiles", () => {
       expect(ny("single", 130000, 20000)?.tax).toBe(5477);
     });
 
-    it("fails closed above the first recapture worksheet's taxable income limit", () => {
-      expect(() => ny("married_filing_jointly", 200000)).toThrow("New York TY2026 taxable income above $161,550 with NYAGI above $107,650 is not modeled");
-      expect(() => ny("single", 230000)).toThrow("taxable income above $215,400");
+    it.each([
+      // Worksheet 2: schedule 8,391 + 5.9% x 22,400 = 9,712.60; + 333 + 807 x 0.769 (38,450 / 50,000).
+      ["married_filing_jointly", 200000, 10666],
+      // Worksheet 8: schedule 12,141 + 6.85% x 6,600 = 12,593.10; + 567 + 2,047 x 0.292.
+      ["single", 230000, 13758],
+      ["married_filing_separately", 230000, 13758],
+      // Worksheet 8 fully phased in: 17,388.10 + 567 + 2,047 = 6.85% of 292,000.
+      ["single", 300000, 20002],
+      // Worksheet 13: HoH schedule 15,101 + 6.85% x 19,500 = 16,436.75; + 787 + 2,559 x 0.614.
+      ["head_of_household", 300000, 18795],
+      // Worksheet 4 fully phased in: 9.65% of 2,983,950.
+      ["married_filing_jointly", 3000000, 287951],
+      // Worksheet 10 fully phased in: 10.3% of 5,992,000.
+      ["single", 6000000, 617176],
+    ] as const)("applies the later recapture worksheets: %s NYAGI %i owes %i", (status, income, expected) => {
+      expect(ny(status, income)?.tax).toBe(expected);
     });
 
     it("fails closed for married filing separately at or below $32,000, where the credit uses both returns", () => {

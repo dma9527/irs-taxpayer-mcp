@@ -54,6 +54,18 @@ export interface StateInfo {
   personalCreditPhaseout?: { agiThreshold: { single: number; married: number }; step: number; reductionPerExemption: number };
   /** Nonrefundable credit chosen by federal AGI tier (New York household credit). */
   incomeTieredCredit?: { single: IncomeTier[]; married: IncomeTier[] };
+  /**
+   * New York tax benefit recapture, first worksheet only: above agiThreshold of state AGI the tax moves toward
+   * flatRate x taxable income over phaseInRange; above allIncomeAgi topRate applies to all taxable income.
+   * Taxable income above maxTaxableIncome (the later worksheets) fails closed.
+   */
+  taxBenefitRecapture?: {
+    agiThreshold: number;
+    phaseInRange: number;
+    flatRate: { single: number; married: number };
+    maxTaxableIncome: { single: number; married: number };
+    allIncomeAgi: number;
+  };
   /** TY2026+: verified HoH and MFS rules. A missing key makes those statuses fail closed; {} means single amounts apply. */
   filingStatusOverrides?: Partial<Record<"head_of_household" | "married_filing_separately", FilingStatusOverride>>;
   /** Tax base: federal taxable income replaces the state deduction model when set. */
@@ -91,6 +103,7 @@ export interface FilingStatusOverride {
   personalCredit?: number;
   personalCreditPhaseout?: { agiThreshold: number; step: number };
   incomeTieredCredit?: IncomeTier[];
+  taxBenefitRecapture?: { flatRate: number; maxTaxableIncome: number };
   maxModeledIncome?: number;
   /** Income at or below this is not modeled for the status, so the calculation fails closed. */
   minModeledIncome?: number;
@@ -712,11 +725,23 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         marriedBrackets: NY_2026_JOINT,
         standardDeduction: { single: 8000, married: 16050 },
         incomeTieredCredit: { single: NY_HOUSEHOLD_CREDIT_SINGLE, married: NY_HOUSEHOLD_CREDIT_JOINT },
-        maxModeledIncome: 107650,
-        notes: "New York State tax only; New York City and Yonkers taxes are not modeled. Federal AGI above $107,650 needs the tax benefit recapture worksheets and returns an error. The rate schedule is used below $65,000, where IT-201 uses the Tax Table, so results can differ by a few dollars. Dependent exemptions ($1,000 each), the dependent filer standard deduction, itemized deductions, and the pension and annuity exclusion are not modeled",
+        // IT-2105-I (2026) tax computation worksheets 1 (joint), 7 (single, MFS), and 12 (HoH).
+        taxBenefitRecapture: {
+          agiThreshold: 107650,
+          phaseInRange: 50000,
+          flatRate: { single: 0.059, married: 0.054 },
+          maxTaxableIncome: { single: 215400, married: 161550 },
+          allIncomeAgi: 25000000,
+        },
+        notes: "New York State tax only; New York City and Yonkers taxes are not modeled. Above $107,650 NYAGI the tax benefit recapture is applied from the first worksheet for each status (taxable income up to $215,400 single and MFS, $161,550 joint, $269,300 HoH); larger taxable income below $25,000,000 NYAGI returns an error. The rate schedule is used below $65,000, where IT-201 uses the Tax Table, so results can differ by a few dollars. The household credit uses the one-person (single, HoH) or two-person (joint) column, so filers with dependents get a smaller credit than the table allows, and filers who can be claimed as a dependent get a credit they cannot take. NYAGI is federal AGI less taxable Social Security; NY additions such as 414(h) contributions and other states' municipal bond interest are not added. Dependent exemptions ($1,000 each), the dependent filer standard deduction, itemized deductions, the pension and annuity exclusion, and the refundable NY earned income credit are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", sources: ["https://www.tax.ny.gov/pdf/2025/inc/it201_2025_fill_in.pdf"] },
         filingStatusOverrides: {
-          head_of_household: { brackets: NY_2026_HEAD, standardDeduction: 11200, incomeTieredCredit: NY_HOUSEHOLD_CREDIT_HEAD },
+          head_of_household: {
+            brackets: NY_2026_HEAD,
+            standardDeduction: 11200,
+            incomeTieredCredit: NY_HOUSEHOLD_CREDIT_HEAD,
+            taxBenefitRecapture: { flatRate: 0.059, maxTaxableIncome: 269300 },
+          },
           married_filing_separately: { minModeledIncome: 32000 },
         },
       },

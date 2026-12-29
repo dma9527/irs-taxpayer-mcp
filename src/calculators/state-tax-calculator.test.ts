@@ -342,8 +342,31 @@ describe("TY2026 state profiles", () => {
       expect(ny("single", 60000, 20000)?.tax).toBe(1563);
     });
 
-    it("fails closed above the $107,650 NYAGI where the tax benefit recapture worksheets start", () => {
-      expect(() => ny("married_filing_jointly", 107651)).toThrow("New York TY2026 income above $107,650 is not modeled");
+    it.each([
+      // Worksheet 7: 112,000 x 5.9% = 6,608; schedule 6,040.65; (6,608 - 6,040.65) x 0.247 + 6,040.65.
+      ["single", 120000, 6181],
+      // At or above $157,650 NYAGI the flat 5.9% applies: 152,000 x 5.9%.
+      ["single", 160000, 8968],
+      // Worksheet 1: 113,950 x 5.4% = 6,153.30; schedule 5,820.70; (332.60 x 0.447) + 5,820.70.
+      ["married_filing_jointly", 130000, 5969],
+      // One dollar over: line 7 rounds 0.00002 to 0.0000, so the schedule tax 4,613.85 stands.
+      ["married_filing_jointly", 107651, 4614],
+      // Worksheet 12: 128,800 x 5.9% = 7,599.20; HoH schedule 6,811.85; (787.35 x 0.647) + 6,811.85.
+      ["head_of_household", 140000, 7321],
+      // NYAGI above $25,000,000: 10.9% of 29,992,000.
+      ["single", 30000000, 3269128],
+    ] as const)("applies the tax benefit recapture: %s NYAGI %i owes %i", (status, income, expected) => {
+      expect(ny(status, income)?.tax).toBe(expected);
+    });
+
+    it("measures the recapture on NYAGI after the Social Security subtraction", () => {
+      // NYAGI 110,000, taxable 102,000: 6,018 vs schedule 5,450.65; (567.35 x 0.047) + 5,450.65.
+      expect(ny("single", 130000, 20000)?.tax).toBe(5477);
+    });
+
+    it("fails closed above the first recapture worksheet's taxable income limit", () => {
+      expect(() => ny("married_filing_jointly", 200000)).toThrow("New York TY2026 taxable income above $161,550 with NYAGI above $107,650 is not modeled");
+      expect(() => ny("single", 230000)).toThrow("taxable income above $215,400");
     });
 
     it("fails closed for married filing separately at or below $32,000, where the credit uses both returns", () => {

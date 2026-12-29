@@ -198,6 +198,9 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
       );
     }
     tax = calculateGraduatedTax(adjustedIncome, brackets);
+    if (state.taxBenefitRecapture) {
+      tax = applyTaxBenefitRecapture(tax, stateIncome, adjustedIncome, state, override, status === "married", input.taxYear);
+    }
   }
 
   const personalCredit = override?.personalCredit ?? pick(state.personalCredit);
@@ -281,6 +284,33 @@ function excludedFederalIncome(
     }
   }
   return excluded;
+}
+
+/** New York tax benefit recapture (IT-2105-I tax computation worksheets 1, 7, 12 and the over-$25,000,000 rule). */
+function applyTaxBenefitRecapture(
+  scheduleTax: number,
+  stateAgi: number,
+  taxableIncome: number,
+  state: StateCalculationInfo,
+  override: FilingStatusOverride | undefined,
+  joint: boolean,
+  taxYear: number,
+): number {
+  const recapture = state.taxBenefitRecapture;
+  if (!recapture || stateAgi <= recapture.agiThreshold) return scheduleTax;
+  if (stateAgi > recapture.allIncomeAgi) return taxableIncome * state.topRate;
+  const maxTaxableIncome = override?.taxBenefitRecapture?.maxTaxableIncome
+    ?? (joint ? recapture.maxTaxableIncome.married : recapture.maxTaxableIncome.single);
+  if (taxableIncome > maxTaxableIncome) {
+    throw new UnsupportedStateTaxCalculationError(
+      `${state.name} TY${taxYear} taxable income above $${maxTaxableIncome.toLocaleString("en-US")} with NYAGI above $${recapture.agiThreshold.toLocaleString("en-US")} is not modeled`,
+    );
+  }
+  const flatRate = override?.taxBenefitRecapture?.flatRate ?? (joint ? recapture.flatRate.married : recapture.flatRate.single);
+  const flatTax = taxableIncome * flatRate;
+  if (stateAgi >= recapture.agiThreshold + recapture.phaseInRange) return flatTax;
+  const fraction = Math.round(((stateAgi - recapture.agiThreshold) / recapture.phaseInRange) * 10000) / 10000;
+  return scheduleTax + (flatTax - scheduleTax) * fraction;
 }
 
 function calculateGraduatedTax(income: number, brackets: StateBracket[]): number {

@@ -239,13 +239,29 @@ def work(state, status, income, agi=None):
         return max(0, gross - credit), taxable, lines
     if state == "NY":
         federal_agi = income if agi is None else agi
-        if federal_agi > 107650:
-            raise LookupError("tax benefit recapture worksheets not modeled")
         if status == M and federal_agi <= 32000:
             raise LookupError("MFS household credit uses both spouses' AGI")
         deduction = by_status(status, 8000, 16050, head=11200)
         taxable = max(0, income - deduction)
         gross = ny_tax(taxable, NY[status])
+        nyagi = income
+        if nyagi > 25000000:
+            gross = taxable * .109
+            lines.append("NYAGI above 25,000,000: 10.9% of all taxable income")
+        elif nyagi > 107650:
+            # IT-2105-I (2026) worksheets 1 (joint 5.40%, taxable up to 161,550), 7 (single and MFS 5.90%,
+            # up to 215,400), and 12 (HoH 5.90%, up to 269,300).
+            rate, limit = {J: (.054, 161550), S: (.059, 215400), M: (.059, 215400), H: (.059, 269300)}[status]
+            if taxable > limit:
+                raise LookupError("later recapture worksheets not modeled")
+            flat = taxable * rate
+            if nyagi >= 157650:
+                gross = flat
+                lines.append(f"Recapture: NYAGI {nyagi} at or above 157,650, {rate} x {taxable}")
+            else:
+                fraction = round((nyagi - 107650) / 50000, 4)
+                lines.append(f"Recapture: schedule {gross:.2f} plus ({flat:.2f} - {gross:.2f}) x {fraction}")
+                gross = gross + (flat - gross) * fraction
         credit = next((amount for limit, amount in NY_HOUSEHOLD_CREDIT.get(status, []) if federal_agi <= limit), 0)
         lines.append(f"NY standard deduction {deduction}; IT-2105-I schedule tax {gross:.2f} less household credit {credit} (federal AGI {federal_agi})")
         return max(0, gross - credit), taxable, lines
@@ -325,9 +341,10 @@ for state in STATES:
                 suffix = f" with retirement {TAXABLE_RETIREMENT}" + (f" early {early}" if early else "")
                 cases.append({"name": f"{state} {status} {income}{suffix}", "facts": facts, "expected": expected, "worksheet": lines})
 
-# New York levels around the household credit tiers, the bracket floors, and the $107,650 limit.
+# New York levels around the household credit tiers, the bracket floors, and the recapture worksheet limits.
 for status in STATUSES:
-    for income in [4000, 5000, 6500, 12000, 19500, 21500, 23000, 26500, 30000, 32000, 32001, 40000, 52000, 70000, 98000, 107650, 107651]:
+    for income in [4000, 5000, 6500, 12000, 19500, 21500, 23000, 26500, 30000, 32000, 32001, 40000, 52000, 70000, 98000, 107650, 107651,
+                   110000, 125000, 157649, 157650, 177600, 177601, 200000, 223400, 223401, 280500, 280501, 30000000]:
         facts = {"state": "NY", "status": status, "income": income}
         for social_security in (0, 15000):
             if social_security > income:

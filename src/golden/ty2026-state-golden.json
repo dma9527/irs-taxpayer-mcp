@@ -20625,10 +20625,12 @@
     "income": 150000
    },
    "expected": {
-    "unsupported": true
+    "tax": 8291,
+    "adjustedIncome": 142000
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Recapture: schedule 7810.65 plus (8378.00 - 7810.65) x 0.847",
+    "NY standard deduction 8000; IT-2105-I schedule tax 8291.20 less household credit 0 (federal AGI 150000)"
    ]
   },
   {
@@ -20640,10 +20642,13 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "unsupported": true
+    "tax": 6884,
+    "adjustedIncome": 122000
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Subtract taxable Social Security 20000",
+    "Recapture: schedule 6630.65 plus (7198.00 - 6630.65) x 0.447",
+    "NY standard deduction 8000; IT-2105-I schedule tax 6884.26 less household credit 0 (federal AGI 150000)"
    ]
   },
   {
@@ -20657,7 +20662,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -20669,10 +20674,13 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "unsupported": true
+    "tax": 12508,
+    "adjustedIncome": 212000
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Subtract taxable Social Security 20000",
+    "Recapture: NYAGI 220000 at or above 157,650, 0.059 x 212000",
+    "NY standard deduction 8000; IT-2105-I schedule tax 12508.00 less household credit 0 (federal AGI 240000)"
    ]
   },
   {
@@ -20686,7 +20694,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -20701,7 +20709,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -20715,7 +20723,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -20730,7 +20738,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -20882,10 +20890,12 @@
     "income": 150000
    },
    "expected": {
-    "unsupported": true
+    "tax": 7182,
+    "adjustedIncome": 133950
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Recapture: schedule 6900.70 plus (7233.30 - 6900.70) x 0.847",
+    "NY standard deduction 16050; IT-2105-I schedule tax 7182.41 less household credit 0 (federal AGI 150000)"
    ]
   },
   {
@@ -20897,10 +20907,13 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "unsupported": true
+    "tax": 5969,
+    "adjustedIncome": 113950
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Subtract taxable Social Security 20000",
+    "Recapture: schedule 5820.70 plus (6153.30 - 5820.70) x 0.447",
+    "NY standard deduction 16050; IT-2105-I schedule tax 5969.37 less household credit 0 (federal AGI 150000)"
    ]
   },
   {
@@ -20914,7 +20927,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -20929,7 +20942,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -20943,7 +20956,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -20958,7 +20971,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -20972,7 +20985,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -20987,7 +21000,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -21133,10 +21146,12 @@
     "income": 150000
    },
    "expected": {
-    "unsupported": true
+    "tax": 8291,
+    "adjustedIncome": 142000
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Recapture: schedule 7810.65 plus (8378.00 - 7810.65) x 0.847",
+    "NY standard deduction 8000; IT-2105-I schedule tax 8291.20 less household credit 0 (federal AGI 150000)"
    ]
   },
   {
@@ -21148,10 +21163,13 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "unsupported": true
+    "tax": 6884,
+    "adjustedIncome": 122000
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Subtract taxable Social Security 20000",
+    "Recapture: schedule 6630.65 plus (7198.00 - 6630.65) x 0.447",
+    "NY standard deduction 8000; IT-2105-I schedule tax 6884.26 less household credit 0 (federal AGI 150000)"
    ]
   },
   {
@@ -21165,7 +21183,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -21177,10 +21195,13 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "unsupported": true
+    "tax": 12508,
+    "adjustedIncome": 212000
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Subtract taxable Social Security 20000",
+    "Recapture: NYAGI 220000 at or above 157,650, 0.059 x 212000",
+    "NY standard deduction 8000; IT-2105-I schedule tax 12508.00 less household credit 0 (federal AGI 240000)"
    ]
   },
   {
@@ -21194,7 +21215,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -21209,7 +21230,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -21223,7 +21244,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -21238,7 +21259,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -21390,10 +21411,12 @@
     "income": 150000
    },
    "expected": {
-    "unsupported": true
+    "tax": 8069,
+    "adjustedIncome": 138800
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Recapture: schedule 7401.85 plus (8189.20 - 7401.85) x 0.847",
+    "NY standard deduction 11200; IT-2105-I schedule tax 8068.74 less household credit 0 (federal AGI 150000)"
    ]
   },
   {
@@ -21405,10 +21428,13 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "unsupported": true
+    "tax": 6574,
+    "adjustedIncome": 118800
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Subtract taxable Social Security 20000",
+    "Recapture: schedule 6221.85 plus (7009.20 - 6221.85) x 0.447",
+    "NY standard deduction 11200; IT-2105-I schedule tax 6573.80 less household credit 0 (federal AGI 150000)"
    ]
   },
   {
@@ -21419,10 +21445,12 @@
     "income": 240000
    },
    "expected": {
-    "unsupported": true
+    "tax": 13499,
+    "adjustedIncome": 228800
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Recapture: NYAGI 240000 at or above 157,650, 0.059 x 228800",
+    "NY standard deduction 11200; IT-2105-I schedule tax 13499.20 less household credit 0 (federal AGI 240000)"
    ]
   },
   {
@@ -21434,10 +21462,13 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "unsupported": true
+    "tax": 12319,
+    "adjustedIncome": 208800
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Subtract taxable Social Security 20000",
+    "Recapture: NYAGI 220000 at or above 157,650, 0.059 x 208800",
+    "NY standard deduction 11200; IT-2105-I schedule tax 12319.20 less household credit 0 (federal AGI 240000)"
    ]
   },
   {
@@ -21451,7 +21482,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -21466,7 +21497,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -21480,7 +21511,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -21495,7 +21526,7 @@
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
    ]
   },
   {
@@ -35470,10 +35501,12 @@
     "income": 107651
    },
    "expected": {
-    "unsupported": true
+    "tax": 5312,
+    "adjustedIncome": 99651
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Recapture: schedule 5312.06 plus (5879.41 - 5312.06) x 0.0",
+    "NY standard deduction 8000; IT-2105-I schedule tax 5312.06 less household credit 0 (federal AGI 107651)"
    ]
   },
   {
@@ -35485,10 +35518,396 @@
     "taxableSocialSecurityBenefits": 15000
    },
    "expected": {
+    "tax": 4427,
+    "adjustedIncome": 84651
+   },
+   "worksheet": [
+    "NY standard deduction 8000; IT-2105-I schedule tax 4427.06 less household credit 0 (federal AGI 107651)"
+   ]
+  },
+  {
+   "name": "NY extra single 110000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 110000
+   },
+   "expected": {
+    "tax": 5477,
+    "adjustedIncome": 102000
+   },
+   "worksheet": [
+    "Recapture: schedule 5450.65 plus (6018.00 - 5450.65) x 0.047",
+    "NY standard deduction 8000; IT-2105-I schedule tax 5477.32 less household credit 0 (federal AGI 110000)"
+   ]
+  },
+  {
+   "name": "NY extra single 110000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 110000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 4566,
+    "adjustedIncome": 87000
+   },
+   "worksheet": [
+    "NY standard deduction 8000; IT-2105-I schedule tax 4565.65 less household credit 0 (federal AGI 110000)"
+   ]
+  },
+  {
+   "name": "NY extra single 125000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 125000
+   },
+   "expected": {
+    "tax": 6533,
+    "adjustedIncome": 117000
+   },
+   "worksheet": [
+    "Recapture: schedule 6335.65 plus (6903.00 - 6335.65) x 0.347",
+    "NY standard deduction 8000; IT-2105-I schedule tax 6532.52 less household credit 0 (federal AGI 125000)"
+   ]
+  },
+  {
+   "name": "NY extra single 125000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 125000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 5477,
+    "adjustedIncome": 102000
+   },
+   "worksheet": [
+    "Recapture: schedule 5450.65 plus (6018.00 - 5450.65) x 0.047",
+    "NY standard deduction 8000; IT-2105-I schedule tax 5477.32 less household credit 0 (federal AGI 125000)"
+   ]
+  },
+  {
+   "name": "NY extra single 157649",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 157649
+   },
+   "expected": {
+    "tax": 8829,
+    "adjustedIncome": 149649
+   },
+   "worksheet": [
+    "Recapture: schedule 8261.94 plus (8829.29 - 8261.94) x 1.0",
+    "NY standard deduction 8000; IT-2105-I schedule tax 8829.29 less household credit 0 (federal AGI 157649)"
+   ]
+  },
+  {
+   "name": "NY extra single 157649 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 157649,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 7774,
+    "adjustedIncome": 134649
+   },
+   "worksheet": [
+    "Recapture: schedule 7376.94 plus (7944.29 - 7376.94) x 0.7",
+    "NY standard deduction 8000; IT-2105-I schedule tax 7774.09 less household credit 0 (federal AGI 157649)"
+   ]
+  },
+  {
+   "name": "NY extra single 157650",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 157650
+   },
+   "expected": {
+    "tax": 8829,
+    "adjustedIncome": 149650
+   },
+   "worksheet": [
+    "Recapture: NYAGI 157650 at or above 157,650, 0.059 x 149650",
+    "NY standard deduction 8000; IT-2105-I schedule tax 8829.35 less household credit 0 (federal AGI 157650)"
+   ]
+  },
+  {
+   "name": "NY extra single 157650 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 157650,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 7774,
+    "adjustedIncome": 134650
+   },
+   "worksheet": [
+    "Recapture: schedule 7377.00 plus (7944.35 - 7377.00) x 0.7",
+    "NY standard deduction 8000; IT-2105-I schedule tax 7774.14 less household credit 0 (federal AGI 157650)"
+   ]
+  },
+  {
+   "name": "NY extra single 177600",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 177600
+   },
+   "expected": {
+    "tax": 10006,
+    "adjustedIncome": 169600
+   },
+   "worksheet": [
+    "Recapture: NYAGI 177600 at or above 157,650, 0.059 x 169600",
+    "NY standard deduction 8000; IT-2105-I schedule tax 10006.40 less household credit 0 (federal AGI 177600)"
+   ]
+  },
+  {
+   "name": "NY extra single 177600 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 177600,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 9121,
+    "adjustedIncome": 154600
+   },
+   "worksheet": [
+    "Recapture: NYAGI 162600 at or above 157,650, 0.059 x 154600",
+    "NY standard deduction 8000; IT-2105-I schedule tax 9121.40 less household credit 0 (federal AGI 177600)"
+   ]
+  },
+  {
+   "name": "NY extra single 177601",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 177601
+   },
+   "expected": {
+    "tax": 10006,
+    "adjustedIncome": 169601
+   },
+   "worksheet": [
+    "Recapture: NYAGI 177601 at or above 157,650, 0.059 x 169601",
+    "NY standard deduction 8000; IT-2105-I schedule tax 10006.46 less household credit 0 (federal AGI 177601)"
+   ]
+  },
+  {
+   "name": "NY extra single 177601 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 177601,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 9121,
+    "adjustedIncome": 154601
+   },
+   "worksheet": [
+    "Recapture: NYAGI 162601 at or above 157,650, 0.059 x 154601",
+    "NY standard deduction 8000; IT-2105-I schedule tax 9121.46 less household credit 0 (federal AGI 177601)"
+   ]
+  },
+  {
+   "name": "NY extra single 200000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 200000
+   },
+   "expected": {
+    "tax": 11328,
+    "adjustedIncome": 192000
+   },
+   "worksheet": [
+    "Recapture: NYAGI 200000 at or above 157,650, 0.059 x 192000",
+    "NY standard deduction 8000; IT-2105-I schedule tax 11328.00 less household credit 0 (federal AGI 200000)"
+   ]
+  },
+  {
+   "name": "NY extra single 200000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 200000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 10443,
+    "adjustedIncome": 177000
+   },
+   "worksheet": [
+    "Recapture: NYAGI 185000 at or above 157,650, 0.059 x 177000",
+    "NY standard deduction 8000; IT-2105-I schedule tax 10443.00 less household credit 0 (federal AGI 200000)"
+   ]
+  },
+  {
+   "name": "NY extra single 223400",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 223400
+   },
+   "expected": {
+    "tax": 12709,
+    "adjustedIncome": 215400
+   },
+   "worksheet": [
+    "Recapture: NYAGI 223400 at or above 157,650, 0.059 x 215400",
+    "NY standard deduction 8000; IT-2105-I schedule tax 12708.60 less household credit 0 (federal AGI 223400)"
+   ]
+  },
+  {
+   "name": "NY extra single 223400 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 223400,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 11824,
+    "adjustedIncome": 200400
+   },
+   "worksheet": [
+    "Recapture: NYAGI 208400 at or above 157,650, 0.059 x 200400",
+    "NY standard deduction 8000; IT-2105-I schedule tax 11823.60 less household credit 0 (federal AGI 223400)"
+   ]
+  },
+  {
+   "name": "NY extra single 223401",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 223401
+   },
+   "expected": {
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra single 223401 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 223401,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 11824,
+    "adjustedIncome": 200401
+   },
+   "worksheet": [
+    "Recapture: NYAGI 208401 at or above 157,650, 0.059 x 200401",
+    "NY standard deduction 8000; IT-2105-I schedule tax 11823.66 less household credit 0 (federal AGI 223401)"
+   ]
+  },
+  {
+   "name": "NY extra single 280500",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 280500
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra single 280500 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 280500,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra single 280501",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 280501
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra single 280501 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 280501,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra single 30000000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 30000000
+   },
+   "expected": {
+    "tax": 3269128,
+    "adjustedIncome": 29992000
+   },
+   "worksheet": [
+    "NYAGI above 25,000,000: 10.9% of all taxable income",
+    "NY standard deduction 8000; IT-2105-I schedule tax 3269128.00 less household credit 0 (federal AGI 30000000)"
+   ]
+  },
+  {
+   "name": "NY extra single 30000000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "single",
+    "income": 30000000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 3267493,
+    "adjustedIncome": 29977000
+   },
+   "worksheet": [
+    "NYAGI above 25,000,000: 10.9% of all taxable income",
+    "NY standard deduction 8000; IT-2105-I schedule tax 3267493.00 less household credit 0 (federal AGI 30000000)"
    ]
   },
   {
@@ -35931,10 +36350,12 @@
     "income": 107651
    },
    "expected": {
-    "unsupported": true
+    "tax": 4614,
+    "adjustedIncome": 91601
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Recapture: schedule 4613.85 plus (4946.45 - 4613.85) x 0.0",
+    "NY standard deduction 16050; IT-2105-I schedule tax 4613.85 less household credit 0 (federal AGI 107651)"
    ]
   },
   {
@@ -35946,10 +36367,384 @@
     "taxableSocialSecurityBenefits": 15000
    },
    "expected": {
+    "tax": 3804,
+    "adjustedIncome": 76601
+   },
+   "worksheet": [
+    "NY standard deduction 16050; IT-2105-I schedule tax 3803.85 less household credit 0 (federal AGI 107651)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 110000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 110000
+   },
+   "expected": {
+    "tax": 4756,
+    "adjustedIncome": 93950
+   },
+   "worksheet": [
+    "Recapture: schedule 4740.70 plus (5073.30 - 4740.70) x 0.047",
+    "NY standard deduction 16050; IT-2105-I schedule tax 4756.33 less household credit 0 (federal AGI 110000)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 110000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 110000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 3931,
+    "adjustedIncome": 78950
+   },
+   "worksheet": [
+    "NY standard deduction 16050; IT-2105-I schedule tax 3930.70 less household credit 0 (federal AGI 110000)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 125000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 125000
+   },
+   "expected": {
+    "tax": 5666,
+    "adjustedIncome": 108950
+   },
+   "worksheet": [
+    "Recapture: schedule 5550.70 plus (5883.30 - 5550.70) x 0.347",
+    "NY standard deduction 16050; IT-2105-I schedule tax 5666.11 less household credit 0 (federal AGI 125000)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 125000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 125000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 4756,
+    "adjustedIncome": 93950
+   },
+   "worksheet": [
+    "Recapture: schedule 4740.70 plus (5073.30 - 4740.70) x 0.047",
+    "NY standard deduction 16050; IT-2105-I schedule tax 4756.33 less household credit 0 (federal AGI 125000)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 157649",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 157649
+   },
+   "expected": {
+    "tax": 7646,
+    "adjustedIncome": 141599
+   },
+   "worksheet": [
+    "Recapture: schedule 7313.75 plus (7646.35 - 7313.75) x 1.0",
+    "NY standard deduction 16050; IT-2105-I schedule tax 7646.35 less household credit 0 (federal AGI 157649)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 157649 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 157649,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 6737,
+    "adjustedIncome": 126599
+   },
+   "worksheet": [
+    "Recapture: schedule 6503.75 plus (6836.35 - 6503.75) x 0.7",
+    "NY standard deduction 16050; IT-2105-I schedule tax 6736.57 less household credit 0 (federal AGI 157649)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 157650",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 157650
+   },
+   "expected": {
+    "tax": 7646,
+    "adjustedIncome": 141600
+   },
+   "worksheet": [
+    "Recapture: NYAGI 157650 at or above 157,650, 0.054 x 141600",
+    "NY standard deduction 16050; IT-2105-I schedule tax 7646.40 less household credit 0 (federal AGI 157650)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 157650 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 157650,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 6737,
+    "adjustedIncome": 126600
+   },
+   "worksheet": [
+    "Recapture: schedule 6503.80 plus (6836.40 - 6503.80) x 0.7",
+    "NY standard deduction 16050; IT-2105-I schedule tax 6736.62 less household credit 0 (federal AGI 157650)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 177600",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 177600
+   },
+   "expected": {
+    "tax": 8724,
+    "adjustedIncome": 161550
+   },
+   "worksheet": [
+    "Recapture: NYAGI 177600 at or above 157,650, 0.054 x 161550",
+    "NY standard deduction 16050; IT-2105-I schedule tax 8723.70 less household credit 0 (federal AGI 177600)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 177600 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 177600,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 7914,
+    "adjustedIncome": 146550
+   },
+   "worksheet": [
+    "Recapture: NYAGI 162600 at or above 157,650, 0.054 x 146550",
+    "NY standard deduction 16050; IT-2105-I schedule tax 7913.70 less household credit 0 (federal AGI 177600)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 177601",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 177601
+   },
+   "expected": {
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 177601 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 177601,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 7914,
+    "adjustedIncome": 146551
+   },
+   "worksheet": [
+    "Recapture: NYAGI 162601 at or above 157,650, 0.054 x 146551",
+    "NY standard deduction 16050; IT-2105-I schedule tax 7913.75 less household credit 0 (federal AGI 177601)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 200000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 200000
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 200000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 200000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 223400",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 223400
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 223400 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 223400,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 223401",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 223401
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 223401 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 223401,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 280500",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 280500
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 280500 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 280500,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 280501",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 280501
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 280501 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 280501,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 30000000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 30000000
+   },
+   "expected": {
+    "tax": 3268251,
+    "adjustedIncome": 29983950
+   },
+   "worksheet": [
+    "NYAGI above 25,000,000: 10.9% of all taxable income",
+    "NY standard deduction 16050; IT-2105-I schedule tax 3268250.55 less household credit 0 (federal AGI 30000000)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_jointly 30000000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_jointly",
+    "income": 30000000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 3266616,
+    "adjustedIncome": 29968950
+   },
+   "worksheet": [
+    "NYAGI above 25,000,000: 10.9% of all taxable income",
+    "NY standard deduction 16050; IT-2105-I schedule tax 3266615.55 less household credit 0 (federal AGI 30000000)"
    ]
   },
   {
@@ -36376,10 +37171,12 @@
     "income": 107651
    },
    "expected": {
-    "unsupported": true
+    "tax": 5312,
+    "adjustedIncome": 99651
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Recapture: schedule 5312.06 plus (5879.41 - 5312.06) x 0.0",
+    "NY standard deduction 8000; IT-2105-I schedule tax 5312.06 less household credit 0 (federal AGI 107651)"
    ]
   },
   {
@@ -36391,10 +37188,396 @@
     "taxableSocialSecurityBenefits": 15000
    },
    "expected": {
+    "tax": 4427,
+    "adjustedIncome": 84651
+   },
+   "worksheet": [
+    "NY standard deduction 8000; IT-2105-I schedule tax 4427.06 less household credit 0 (federal AGI 107651)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 110000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 110000
+   },
+   "expected": {
+    "tax": 5477,
+    "adjustedIncome": 102000
+   },
+   "worksheet": [
+    "Recapture: schedule 5450.65 plus (6018.00 - 5450.65) x 0.047",
+    "NY standard deduction 8000; IT-2105-I schedule tax 5477.32 less household credit 0 (federal AGI 110000)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 110000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 110000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 4566,
+    "adjustedIncome": 87000
+   },
+   "worksheet": [
+    "NY standard deduction 8000; IT-2105-I schedule tax 4565.65 less household credit 0 (federal AGI 110000)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 125000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 125000
+   },
+   "expected": {
+    "tax": 6533,
+    "adjustedIncome": 117000
+   },
+   "worksheet": [
+    "Recapture: schedule 6335.65 plus (6903.00 - 6335.65) x 0.347",
+    "NY standard deduction 8000; IT-2105-I schedule tax 6532.52 less household credit 0 (federal AGI 125000)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 125000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 125000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 5477,
+    "adjustedIncome": 102000
+   },
+   "worksheet": [
+    "Recapture: schedule 5450.65 plus (6018.00 - 5450.65) x 0.047",
+    "NY standard deduction 8000; IT-2105-I schedule tax 5477.32 less household credit 0 (federal AGI 125000)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 157649",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 157649
+   },
+   "expected": {
+    "tax": 8829,
+    "adjustedIncome": 149649
+   },
+   "worksheet": [
+    "Recapture: schedule 8261.94 plus (8829.29 - 8261.94) x 1.0",
+    "NY standard deduction 8000; IT-2105-I schedule tax 8829.29 less household credit 0 (federal AGI 157649)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 157649 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 157649,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 7774,
+    "adjustedIncome": 134649
+   },
+   "worksheet": [
+    "Recapture: schedule 7376.94 plus (7944.29 - 7376.94) x 0.7",
+    "NY standard deduction 8000; IT-2105-I schedule tax 7774.09 less household credit 0 (federal AGI 157649)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 157650",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 157650
+   },
+   "expected": {
+    "tax": 8829,
+    "adjustedIncome": 149650
+   },
+   "worksheet": [
+    "Recapture: NYAGI 157650 at or above 157,650, 0.059 x 149650",
+    "NY standard deduction 8000; IT-2105-I schedule tax 8829.35 less household credit 0 (federal AGI 157650)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 157650 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 157650,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 7774,
+    "adjustedIncome": 134650
+   },
+   "worksheet": [
+    "Recapture: schedule 7377.00 plus (7944.35 - 7377.00) x 0.7",
+    "NY standard deduction 8000; IT-2105-I schedule tax 7774.14 less household credit 0 (federal AGI 157650)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 177600",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 177600
+   },
+   "expected": {
+    "tax": 10006,
+    "adjustedIncome": 169600
+   },
+   "worksheet": [
+    "Recapture: NYAGI 177600 at or above 157,650, 0.059 x 169600",
+    "NY standard deduction 8000; IT-2105-I schedule tax 10006.40 less household credit 0 (federal AGI 177600)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 177600 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 177600,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 9121,
+    "adjustedIncome": 154600
+   },
+   "worksheet": [
+    "Recapture: NYAGI 162600 at or above 157,650, 0.059 x 154600",
+    "NY standard deduction 8000; IT-2105-I schedule tax 9121.40 less household credit 0 (federal AGI 177600)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 177601",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 177601
+   },
+   "expected": {
+    "tax": 10006,
+    "adjustedIncome": 169601
+   },
+   "worksheet": [
+    "Recapture: NYAGI 177601 at or above 157,650, 0.059 x 169601",
+    "NY standard deduction 8000; IT-2105-I schedule tax 10006.46 less household credit 0 (federal AGI 177601)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 177601 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 177601,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 9121,
+    "adjustedIncome": 154601
+   },
+   "worksheet": [
+    "Recapture: NYAGI 162601 at or above 157,650, 0.059 x 154601",
+    "NY standard deduction 8000; IT-2105-I schedule tax 9121.46 less household credit 0 (federal AGI 177601)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 200000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 200000
+   },
+   "expected": {
+    "tax": 11328,
+    "adjustedIncome": 192000
+   },
+   "worksheet": [
+    "Recapture: NYAGI 200000 at or above 157,650, 0.059 x 192000",
+    "NY standard deduction 8000; IT-2105-I schedule tax 11328.00 less household credit 0 (federal AGI 200000)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 200000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 200000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 10443,
+    "adjustedIncome": 177000
+   },
+   "worksheet": [
+    "Recapture: NYAGI 185000 at or above 157,650, 0.059 x 177000",
+    "NY standard deduction 8000; IT-2105-I schedule tax 10443.00 less household credit 0 (federal AGI 200000)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 223400",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 223400
+   },
+   "expected": {
+    "tax": 12709,
+    "adjustedIncome": 215400
+   },
+   "worksheet": [
+    "Recapture: NYAGI 223400 at or above 157,650, 0.059 x 215400",
+    "NY standard deduction 8000; IT-2105-I schedule tax 12708.60 less household credit 0 (federal AGI 223400)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 223400 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 223400,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 11824,
+    "adjustedIncome": 200400
+   },
+   "worksheet": [
+    "Recapture: NYAGI 208400 at or above 157,650, 0.059 x 200400",
+    "NY standard deduction 8000; IT-2105-I schedule tax 11823.60 less household credit 0 (federal AGI 223400)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 223401",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 223401
+   },
+   "expected": {
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 223401 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 223401,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 11824,
+    "adjustedIncome": 200401
+   },
+   "worksheet": [
+    "Recapture: NYAGI 208401 at or above 157,650, 0.059 x 200401",
+    "NY standard deduction 8000; IT-2105-I schedule tax 11823.66 less household credit 0 (federal AGI 223401)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 280500",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 280500
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 280500 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 280500,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 280501",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 280501
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 280501 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 280501,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "unsupported": true
+   },
+   "worksheet": [
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 30000000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 30000000
+   },
+   "expected": {
+    "tax": 3269128,
+    "adjustedIncome": 29992000
+   },
+   "worksheet": [
+    "NYAGI above 25,000,000: 10.9% of all taxable income",
+    "NY standard deduction 8000; IT-2105-I schedule tax 3269128.00 less household credit 0 (federal AGI 30000000)"
+   ]
+  },
+  {
+   "name": "NY extra married_filing_separately 30000000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "married_filing_separately",
+    "income": 30000000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 3267493,
+    "adjustedIncome": 29977000
+   },
+   "worksheet": [
+    "NYAGI above 25,000,000: 10.9% of all taxable income",
+    "NY standard deduction 8000; IT-2105-I schedule tax 3267493.00 less household credit 0 (federal AGI 30000000)"
    ]
   },
   {
@@ -36837,10 +38020,12 @@
     "income": 107651
    },
    "expected": {
-    "unsupported": true
+    "tax": 4959,
+    "adjustedIncome": 96451
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Recapture: schedule 4958.75 plus (5690.61 - 4958.75) x 0.0",
+    "NY standard deduction 11200; IT-2105-I schedule tax 4958.75 less household credit 0 (federal AGI 107651)"
    ]
   },
   {
@@ -36852,10 +38037,404 @@
     "taxableSocialSecurityBenefits": 15000
    },
    "expected": {
+    "tax": 4149,
+    "adjustedIncome": 81451
+   },
+   "worksheet": [
+    "NY standard deduction 11200; IT-2105-I schedule tax 4148.75 less household credit 0 (federal AGI 107651)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 110000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 110000
+   },
+   "expected": {
+    "tax": 5121,
+    "adjustedIncome": 98800
+   },
+   "worksheet": [
+    "Recapture: schedule 5085.60 plus (5829.20 - 5085.60) x 0.047",
+    "NY standard deduction 11200; IT-2105-I schedule tax 5120.55 less household credit 0 (federal AGI 110000)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 110000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 110000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 4276,
+    "adjustedIncome": 83800
+   },
+   "worksheet": [
+    "NY standard deduction 11200; IT-2105-I schedule tax 4275.60 less household credit 0 (federal AGI 110000)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 125000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 125000
+   },
+   "expected": {
+    "tax": 6200,
+    "adjustedIncome": 113800
+   },
+   "worksheet": [
+    "Recapture: schedule 5926.85 plus (6714.20 - 5926.85) x 0.347",
+    "NY standard deduction 11200; IT-2105-I schedule tax 6200.06 less household credit 0 (federal AGI 125000)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 125000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 125000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 5121,
+    "adjustedIncome": 98800
+   },
+   "worksheet": [
+    "Recapture: schedule 5085.60 plus (5829.20 - 5085.60) x 0.047",
+    "NY standard deduction 11200; IT-2105-I schedule tax 5120.55 less household credit 0 (federal AGI 125000)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 157649",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 157649
+   },
+   "expected": {
+    "tax": 8640,
+    "adjustedIncome": 146449
+   },
+   "worksheet": [
+    "Recapture: schedule 7853.14 plus (8640.49 - 7853.14) x 1.0",
+    "NY standard deduction 11200; IT-2105-I schedule tax 8640.49 less household credit 0 (federal AGI 157649)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 157649 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 157649,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 7519,
+    "adjustedIncome": 131449
+   },
+   "worksheet": [
+    "Recapture: schedule 6968.14 plus (7755.49 - 6968.14) x 0.7",
+    "NY standard deduction 11200; IT-2105-I schedule tax 7519.29 less household credit 0 (federal AGI 157649)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 157650",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 157650
+   },
+   "expected": {
+    "tax": 8641,
+    "adjustedIncome": 146450
+   },
+   "worksheet": [
+    "Recapture: NYAGI 157650 at or above 157,650, 0.059 x 146450",
+    "NY standard deduction 11200; IT-2105-I schedule tax 8640.55 less household credit 0 (federal AGI 157650)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 157650 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 157650,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 7519,
+    "adjustedIncome": 131450
+   },
+   "worksheet": [
+    "Recapture: schedule 6968.20 plus (7755.55 - 6968.20) x 0.7",
+    "NY standard deduction 11200; IT-2105-I schedule tax 7519.34 less household credit 0 (federal AGI 157650)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 177600",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 177600
+   },
+   "expected": {
+    "tax": 9818,
+    "adjustedIncome": 166400
+   },
+   "worksheet": [
+    "Recapture: NYAGI 177600 at or above 157,650, 0.059 x 166400",
+    "NY standard deduction 11200; IT-2105-I schedule tax 9817.60 less household credit 0 (federal AGI 177600)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 177600 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 177600,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 8933,
+    "adjustedIncome": 151400
+   },
+   "worksheet": [
+    "Recapture: NYAGI 162600 at or above 157,650, 0.059 x 151400",
+    "NY standard deduction 11200; IT-2105-I schedule tax 8932.60 less household credit 0 (federal AGI 177600)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 177601",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 177601
+   },
+   "expected": {
+    "tax": 9818,
+    "adjustedIncome": 166401
+   },
+   "worksheet": [
+    "Recapture: NYAGI 177601 at or above 157,650, 0.059 x 166401",
+    "NY standard deduction 11200; IT-2105-I schedule tax 9817.66 less household credit 0 (federal AGI 177601)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 177601 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 177601,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 8933,
+    "adjustedIncome": 151401
+   },
+   "worksheet": [
+    "Recapture: NYAGI 162601 at or above 157,650, 0.059 x 151401",
+    "NY standard deduction 11200; IT-2105-I schedule tax 8932.66 less household credit 0 (federal AGI 177601)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 200000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 200000
+   },
+   "expected": {
+    "tax": 11139,
+    "adjustedIncome": 188800
+   },
+   "worksheet": [
+    "Recapture: NYAGI 200000 at or above 157,650, 0.059 x 188800",
+    "NY standard deduction 11200; IT-2105-I schedule tax 11139.20 less household credit 0 (federal AGI 200000)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 200000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 200000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 10254,
+    "adjustedIncome": 173800
+   },
+   "worksheet": [
+    "Recapture: NYAGI 185000 at or above 157,650, 0.059 x 173800",
+    "NY standard deduction 11200; IT-2105-I schedule tax 10254.20 less household credit 0 (federal AGI 200000)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 223400",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 223400
+   },
+   "expected": {
+    "tax": 12520,
+    "adjustedIncome": 212200
+   },
+   "worksheet": [
+    "Recapture: NYAGI 223400 at or above 157,650, 0.059 x 212200",
+    "NY standard deduction 11200; IT-2105-I schedule tax 12519.80 less household credit 0 (federal AGI 223400)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 223400 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 223400,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 11635,
+    "adjustedIncome": 197200
+   },
+   "worksheet": [
+    "Recapture: NYAGI 208400 at or above 157,650, 0.059 x 197200",
+    "NY standard deduction 11200; IT-2105-I schedule tax 11634.80 less household credit 0 (federal AGI 223400)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 223401",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 223401
+   },
+   "expected": {
+    "tax": 12520,
+    "adjustedIncome": 212201
+   },
+   "worksheet": [
+    "Recapture: NYAGI 223401 at or above 157,650, 0.059 x 212201",
+    "NY standard deduction 11200; IT-2105-I schedule tax 12519.86 less household credit 0 (federal AGI 223401)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 223401 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 223401,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 11635,
+    "adjustedIncome": 197201
+   },
+   "worksheet": [
+    "Recapture: NYAGI 208401 at or above 157,650, 0.059 x 197201",
+    "NY standard deduction 11200; IT-2105-I schedule tax 11634.86 less household credit 0 (federal AGI 223401)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 280500",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 280500
+   },
+   "expected": {
+    "tax": 15889,
+    "adjustedIncome": 269300
+   },
+   "worksheet": [
+    "Recapture: NYAGI 280500 at or above 157,650, 0.059 x 269300",
+    "NY standard deduction 11200; IT-2105-I schedule tax 15888.70 less household credit 0 (federal AGI 280500)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 280500 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 280500,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 15004,
+    "adjustedIncome": 254300
+   },
+   "worksheet": [
+    "Recapture: NYAGI 265500 at or above 157,650, 0.059 x 254300",
+    "NY standard deduction 11200; IT-2105-I schedule tax 15003.70 less household credit 0 (federal AGI 280500)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 280501",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 280501
+   },
+   "expected": {
     "unsupported": true
    },
    "worksheet": [
-    "Fails closed: tax benefit recapture worksheets not modeled"
+    "Fails closed: later recapture worksheets not modeled"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 280501 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 280501,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 15004,
+    "adjustedIncome": 254301
+   },
+   "worksheet": [
+    "Recapture: NYAGI 265501 at or above 157,650, 0.059 x 254301",
+    "NY standard deduction 11200; IT-2105-I schedule tax 15003.76 less household credit 0 (federal AGI 280501)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 30000000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 30000000
+   },
+   "expected": {
+    "tax": 3268779,
+    "adjustedIncome": 29988800
+   },
+   "worksheet": [
+    "NYAGI above 25,000,000: 10.9% of all taxable income",
+    "NY standard deduction 11200; IT-2105-I schedule tax 3268779.20 less household credit 0 (federal AGI 30000000)"
+   ]
+  },
+  {
+   "name": "NY extra head_of_household 30000000 with Social Security 15000",
+   "facts": {
+    "state": "NY",
+    "status": "head_of_household",
+    "income": 30000000,
+    "taxableSocialSecurityBenefits": 15000
+   },
+   "expected": {
+    "tax": 3267144,
+    "adjustedIncome": 29973800
+   },
+   "worksheet": [
+    "NYAGI above 25,000,000: 10.9% of all taxable income",
+    "NY standard deduction 11200; IT-2105-I schedule tax 3267144.20 less household credit 0 (federal AGI 30000000)"
    ]
   },
   {

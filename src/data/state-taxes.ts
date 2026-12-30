@@ -65,6 +65,8 @@ export interface StateInfo {
   personalCreditPhaseout?: { agiThreshold: { single: number; married: number }; step: number; reductionPerExemption: number };
   /** Refundable state earned income credit: rate x federal EIC, less the income-tiered credit allowed when set. */
   earnedIncomeCredit?: { rate: number; lessIncomeTieredCredit: boolean; source: string };
+  /** Additional exemption for each person age 65 or older and for each blind person, inside any exemption income limit. */
+  ageBlindExemption?: { age65: number; blind: number; source: string; unmodeledAgeRule?: string };
   /** Exemption per dependent, applied when the caller passes a dependent count. */
   dependentExemption?: number;
   /** The state has its own alternative minimum tax; an ISO exercise spread fails closed. Value names the form. */
@@ -523,7 +525,9 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         brackets: MA_2026_BRACKETS,
         marriedBrackets: MA_2026_BRACKETS,
         personalExemption: { single: 4400, married: 8800 },
-        notes: "Part A short-term gains (8.5%), dependent and age exemptions, and MA-specific deductions are not modeled",
+        ageBlindExemption: { age65: 700, blind: 2200, source: "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section3 (B)(b)(1) to (3)" },
+        dependentExemption: 1000,
+        notes: "Part A short-term gains (8.5%) and MA-specific deductions are not modeled. Age 65 ($700), blindness ($2,200), and dependent ($1,000) exemptions apply when the caller passes the counts",
         federalIncomeTreatment: { socialSecurity: "excluded", sources: ["https://budget.digital.mass.gov/govbudget/fy27/tax-expenditure-budget/personal-income-tax/exclusions-from-gross-income/1-009/"] },
         filingStatusOverrides: { head_of_household: { personalExemption: 6800 }, married_filing_separately: {} },
       },
@@ -535,8 +539,9 @@ export const STATE_TAX_CALCULATION_DATA: Record<
       {
         personalExemption: { single: 2925, married: 5850 },
         exemptionIncomeLimit: { single: 250000, married: 500000 },
-        notes: "Dependent and age 65 or blind exemptions and Illinois subtractions such as retirement income are not modeled",
+        notes: "Age 65 and blind exemptions ($1,000 each) apply when the caller passes the counts. Dependent exemptions and Illinois subtractions such as retirement income are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "excluded", sources: ["https://tax.illinois.gov/individuals/pension.html"] },
+        ageBlindExemption: { age65: 1000, blind: 1000, source: "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf (lines 10b and 10c)" },
         isoExerciseSpreadTreatment: { treatment: "federal", source: "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-m-instr.pdf (base income starts from federal AGI; no stock option addition)" },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
@@ -638,7 +643,14 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         marriedBrackets: VA_BRACKETS,
         standardDeduction: { single: 8750, married: 17500 },
         personalExemption: { single: 930, married: 1860 },
-        notes: "Dependent and age 65 or blind exemptions, Virginia subtractions, and the low-income credit are not modeled. The age 65 deduction is not modeled",
+        ageBlindExemption: {
+          age65: 800,
+          blind: 800,
+          source: "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/ (subdivision 2)",
+          unmodeledAgeRule: "the Virginia age deduction (up to $12,000)",
+        },
+        dependentExemption: 930,
+        notes: "Virginia subtractions, the age deduction (up to $12,000), and the low-income credit are not modeled. The $930 dependent exemption and the $800 age 65 and blind exemptions apply when the caller passes the counts",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "taxed", sources: ["https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.02/", "https://tax.virginia.gov/news/virginia-taxes-and-your-retirement"] },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
@@ -746,9 +758,11 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         brackets: NJ_TABLE_A,
         marriedBrackets: NJ_TABLE_B,
         personalExemption: { single: 1000, married: 2000 },
-        notes: "Table B applies to HoH and Table A to MFS. Dependent, age 65, and blind exemptions, NJ exclusions, and the property tax deduction are not modeled",
+        notes: "Table B applies to HoH and Table A to MFS. Age 65 and blind ($1,000 each) and dependent ($1,500) exemptions apply when the caller passes the counts; the veteran and college student exemptions, NJ exclusions, and the property tax deduction are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", sources: ["https://nj.gov/treasury/taxation/pdf/anchor/anchor-home-income.pdf"] },
         isoExerciseSpreadTreatment: { treatment: "federal", source: "N.J.A.C. 18:35-5.3: stock options are reported in the same year and manner as in federal AGI" },
+        ageBlindExemption: { age65: 1000, blind: 1000, source: "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf (2026 NJ-1040 lines 7 and 8)" },
+        dependentExemption: 1500,
         filingStatusOverrides: { head_of_household: { brackets: NJ_TABLE_B }, married_filing_separately: {} },
       },
     ),

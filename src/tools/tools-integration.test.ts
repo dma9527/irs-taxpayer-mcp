@@ -108,6 +108,14 @@ describe("MCP Tools Integration", () => {
       expect(compared.isError).not.toBe(true);
     });
 
+    it("passes age 65 and blindness counts to the state calculation", async () => {
+      // NJ single 60,000 - 1,000 personal - 1,000 senior = 58,000 on Table A.
+      const { structuredContent } = await callTool(server, "estimate_state_tax", {
+        stateCode: "NJ", taxYear: 2026, incomeBeforeStateDeductions: 60000, age65Count: 1,
+      });
+      expect(structuredContent?.data).toMatchObject({ tax: 1712 });
+    });
+
     it("omits data on errors", async () => {
       const { structuredContent, isError } = await callTool(server, "estimate_state_tax", {
         stateCode: "RI", taxYear: 2026, incomeBeforeStateDeductions: 60000, taxableSocialSecurityBenefits: 20000,

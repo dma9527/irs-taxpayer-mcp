@@ -260,8 +260,8 @@ describe("buildTaxPlan state refundable credits", () => {
 
 describe("buildTaxPlan state warnings for unmodeled personal facts", () => {
   it("warns that state age and blindness exemptions are not included", () => {
-    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 60000 }, family: { age65OrOlder: true }, stateCode: "NJ" };
-    expect(buildTaxPlan(facts, OPTIONS).plan.warnings.join(" ")).toMatch(/New Jersey age 65 and blindness exemptions or credits are not included/);
+    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 60000 }, family: { age65OrOlder: true }, stateCode: "PA" };
+    expect(buildTaxPlan(facts, OPTIONS).plan.warnings.join(" ")).toMatch(/Pennsylvania age 65 and blindness exemptions or credits are not included/);
     const young: TaxpayerFacts = { ...facts, family: {} };
     expect(buildTaxPlan(young, OPTIONS).plan.warnings.join(" ")).not.toMatch(/age 65 and blindness/);
   });
@@ -270,5 +270,25 @@ describe("buildTaxPlan state warnings for unmodeled personal facts", () => {
     const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 15000 }, stateCode: "PA" };
     expect(buildTaxPlan(facts, OPTIONS).plan.warnings.join(" ")).toMatch(/Pennsylvania earned income credit, if any, is not included/);
     expect(buildTaxPlan({ ...facts, stateCode: "NY" }, OPTIONS).plan.warnings.join(" ")).not.toMatch(/earned income credit, if any/);
+  });
+});
+
+describe("buildTaxPlan state age and blindness exemptions", () => {
+  it("passes age 65 and blindness to states that model them, without the warning", () => {
+    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 60000 }, family: { age65OrOlder: true }, stateCode: "NJ" };
+    const { results, warnings } = buildTaxPlan(facts, OPTIONS).plan;
+    expect(results.stateTax).toBe(1712);
+    expect(warnings.join(" ")).not.toMatch(/age 65 and blindness/);
+  });
+
+  it("counts both spouses and the dependents on a joint return", () => {
+    const facts: TaxpayerFacts = {
+      taxYear: 2026,
+      filingStatus: "married_filing_jointly",
+      income: { w2: 100000 },
+      family: { blind: true, spouseBlind: true, qualifyingChildrenForCtc: 2 },
+      stateCode: "NJ",
+    };
+    expect(buildTaxPlan(facts, OPTIONS).plan.results.stateTax).toBe(2363);
   });
 });

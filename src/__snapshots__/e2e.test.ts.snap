@@ -2243,8 +2243,20 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false,
       "properties": {
+        "age65Count": {
+          "description": "People on the return age 65 or older; used where the state profile models age exemptions (IL, MA, NJ, VA)",
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer",
+        },
+        "blindCount": {
+          "description": "Blind people on the return; used where the state profile models blind exemptions (IL, MA, NJ, VA)",
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer",
+        },
         "dependents": {
-          "description": "Dependents claimed on the return; used where the state profile models dependent rules (New York)",
+          "description": "Dependents claimed on the return; used where the state profile models dependent exemptions (MA, NJ, NY, VA)",
           "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer",
@@ -2422,8 +2434,20 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
       "$schema": "http://json-schema.org/draft-07/schema#",
       "additionalProperties": false,
       "properties": {
+        "age65Count": {
+          "description": "People on the return age 65 or older; used where the state profile models age exemptions (IL, MA, NJ, VA)",
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer",
+        },
+        "blindCount": {
+          "description": "Blind people on the return; used where the state profile models blind exemptions (IL, MA, NJ, VA)",
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer",
+        },
         "dependents": {
-          "description": "Dependents claimed on the return; used where the state profile models dependent rules (New York)",
+          "description": "Dependents claimed on the return; used where the state profile models dependent exemptions (MA, NJ, NY, VA)",
           "maximum": 9007199254740991,
           "minimum": 0,
           "type": "integer",

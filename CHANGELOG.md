@@ -14,6 +14,7 @@ All notable changes to irs-taxpayer-mcp.
 - New York earned income credit (IT-215): 30% of the federal credit less the household credit allowed, refundable. State results report it in `refundableCredits` (not subtracted from `tax`); the plan reports `stateRefundableCredits` and subtracts it from the state balance and total tax.
 - ISO exercise spread by state: Pennsylvania taxes it as compensation at exercise (PA PIT Guide, DSM-12), New Jersey and Illinois follow the federal treatment (N.J.A.C. 18:35-5.3; IL Schedule M has no stock option addition), and every other state without a declared treatment returns an error when a spread is present.
 - Planner warnings when the state estimate leaves out age 65 or blindness exemptions, or a state earned income credit the profile does not model.
+- Age 65, blindness, and dependent exemptions for TY2026 New Jersey ($1,000, $1,000, $1,500; 2026 NJ-1040 instructions), Illinois ($1,000 age and blind inside the exemption allowance, none above $250,000 / $500,000 AGI), Virginia ($800 for each age 65 and blind exemption, $930 per dependent; Code 58.1-322.03), and Massachusetts ($700, $2,200, $1,000; c.62 s.3). State tools take `age65Count` and `blindCount`; the planner passes both spouses' facts and its dependents. Virginia's age deduction (up to $12,000) is still not modeled and the planner says so.
 
 ### Fixed
 

@@ -410,6 +410,8 @@ export function buildTaxPlan(
     try {
       stateResult = calculateStateTaxForFederal(params.stateCode, params.taxYear, params.filingStatus, federalResult, {
         dependents: (params.family?.qualifyingChildrenForCtc ?? 0) + (params.family?.otherDependentsForOdc ?? 0),
+        age65Count: Number(params.family?.age65OrOlder ?? false) + Number(params.family?.spouseAge65OrOlder ?? false),
+        blindCount: Number(params.family?.blind ?? false) + Number(params.family?.spouseBlind ?? false),
         isoExerciseSpread: income.isoExerciseSpread,
         stateAdditions: params.stateAdditions,
         federalEarnedIncomeCredit: earnedIncomeCredit,
@@ -464,11 +466,17 @@ export function buildTaxPlan(
     const stateProfile = getStateCalculationInfo(params.stateCode, params.taxYear);
     const stateName = stateProfile?.name ?? params.stateCode.toUpperCase();
     const family = params.family;
-    if (stateProfile && stateProfile.taxType !== "none"
-      && (family?.age65OrOlder || family?.spouseAge65OrOlder || family?.blind || family?.spouseBlind)) {
-      warnings.push(
-        `${stateName} age 65 and blindness exemptions or credits are not included, so the state estimate may be too high.`,
-      );
+    const age65 = Boolean(family?.age65OrOlder || family?.spouseAge65OrOlder);
+    const blind = Boolean(family?.blind || family?.spouseBlind);
+    if (stateProfile && stateProfile.taxType !== "none" && (age65 || blind)) {
+      const ageBlind = stateProfile.ageBlindExemption;
+      if (!ageBlind) {
+        warnings.push(
+          `${stateName} age 65 and blindness exemptions or credits are not included, so the state estimate may be too high.`,
+        );
+      } else if (age65 && ageBlind.unmodeledAgeRule) {
+        warnings.push(`${stateName} ${ageBlind.unmodeledAgeRule} is not included, so the state estimate may be too high.`);
+      }
     }
     if (stateProfile && stateProfile.taxType !== "none" && !stateProfile.earnedIncomeCredit && earnedIncomeCredit > 0) {
       warnings.push(

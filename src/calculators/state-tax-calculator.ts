@@ -40,6 +40,9 @@ export interface StateTaxInput {
   incomeComposition?: StateIncomeComposition;
   /** Dependents claimed on the return; used where the profile defines dependent rules, otherwise ignored. */
   dependents?: number;
+  /** People on the return age 65 or older, and blind people (0 to 2); used where the profile models them. */
+  age65Count?: number;
+  blindCount?: number;
   /** State-specific additions to the federal starting point (for example NY 414(h) contributions). */
   stateAdditions?: number;
   /** Federal earned income credit, for states whose credit is a share of it. */
@@ -191,11 +194,16 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
   }
   let deduction = override?.standardDeduction ?? pick(state.standardDeduction) ?? 0;
   const dependents = input.dependents ?? 0;
-  deduction += (state.dependentExemption ?? 0) * dependents;
   const exemptionIncomeLimit = override?.exemptionIncomeLimit ?? pick(state.exemptionIncomeLimit) ?? Infinity;
   const personalExemption = override?.personalExemption ?? pick(state.personalExemption);
   if (personalExemption !== undefined && incomeBeforeDeductions <= exemptionIncomeLimit) {
     deduction += personalExemption;
+  }
+  if (incomeBeforeDeductions <= exemptionIncomeLimit) {
+    deduction += (state.dependentExemption ?? 0) * dependents;
+    if (state.ageBlindExemption) {
+      deduction += state.ageBlindExemption.age65 * (input.age65Count ?? 0) + state.ageBlindExemption.blind * (input.blindCount ?? 0);
+    }
   }
   if (state.personalExemptionTiers) {
     const tier = state.personalExemptionTiers.find(({ maxIncome, inclusive }) =>
@@ -387,13 +395,22 @@ export function calculateStateTaxForFederal(
   taxYear: number,
   filingStatus: StateFilingStatus,
   federal: FederalResultForState,
-  context: { dependents?: number; isoExerciseSpread?: number; stateAdditions?: number; federalEarnedIncomeCredit?: number } = {},
+  context: {
+    dependents?: number;
+    age65Count?: number;
+    blindCount?: number;
+    isoExerciseSpread?: number;
+    stateAdditions?: number;
+    federalEarnedIncomeCredit?: number;
+  } = {},
 ): StateTaxResult | null {
   return calculateStateTax({
     stateCode,
     taxYear,
     filingStatus,
     dependents: context.dependents,
+    age65Count: context.age65Count,
+    blindCount: context.blindCount,
     stateAdditions: context.stateAdditions,
     federalEarnedIncomeCredit: context.federalEarnedIncomeCredit,
     incomeBeforeDeductions: federal.adjustedGrossIncome,

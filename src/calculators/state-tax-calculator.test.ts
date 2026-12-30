@@ -422,6 +422,34 @@ describe("TY2026 state profiles", () => {
   });
 });
 
+describe("TY2026 age 65, blindness, and dependent exemptions", () => {
+  const tax = (stateCode: string, filingStatus: "single" | "married_filing_jointly", income: number, counts: { age65Count?: number; blindCount?: number; dependents?: number }) =>
+    calculateStateTax({ stateCode, taxYear: 2026, incomeBeforeDeductions: income, filingStatus, ...counts })?.tax;
+
+  it.each([
+    // NJ 2026 NJ-1040 lines 7, 8, 10, 11: $1,000 senior, $1,000 blind, $1,500 per dependent. Single 58,000 on Table A.
+    ["NJ", "single", 60000, { age65Count: 1 }, 1712],
+    // Joint 100,000 - 2,000 - 2,000 blind - 3,000 dependents = 93,000 on Table B.
+    ["NJ", "married_filing_jointly", 100000, { blindCount: 2, dependents: 2 }, 2363],
+    // VA 58.1-322.03: $930 per federal exemption (dependents included) and $800 for each 65 or blind exemption.
+    ["VA", "single", 60000, { age65Count: 1 }, 2590],
+    ["VA", "married_filing_jointly", 100000, { age65Count: 1, dependents: 2 }, 4226],
+    // MA c.62 s.3: $2,200 blind, $700 age 65, $1,000 per dependent.
+    ["MA", "single", 60000, { blindCount: 1 }, 2670],
+    ["MA", "married_filing_jointly", 100000, { age65Count: 2, dependents: 2 }, 4390],
+    // IL-1040 lines 10b and 10c: $1,000 each, inside the exemption allowance.
+    ["IL", "single", 60000, { age65Count: 1, blindCount: 1 }, 2726],
+    // Federal AGI above $250,000: no exemption allowance at all (IL-1040 Income Exceptions).
+    ["IL", "single", 300000, { age65Count: 1 }, 14850],
+  ] as const)("%s %s %i with %o owes %i", (stateCode, filingStatus, income, counts, expected) => {
+    expect(tax(stateCode, filingStatus, income, counts)).toBe(expected);
+  });
+
+  it("ignores age and blindness counts where the profile does not model them", () => {
+    expect(tax("PA", "single", 60000, { age65Count: 1, blindCount: 1 })).toBe(tax("PA", "single", 60000, {}));
+  });
+});
+
 describe("TY2026 head of household and married filing separately", () => {
   const tax = (stateCode: string, filingStatus: "head_of_household" | "married_filing_separately", income: number, federalTaxableIncome?: number) =>
     calculateStateTax({ stateCode, taxYear: 2026, incomeBeforeDeductions: income, filingStatus, federalTaxableIncome })?.tax;

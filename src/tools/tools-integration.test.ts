@@ -91,6 +91,23 @@ describe("MCP Tools Integration", () => {
       expect(structuredContent?.data).toMatchObject({ stateCode: "IL", tax: 2825, excludedIncome: 40000 });
     });
 
+    it("passes dependents and state additions to the state calculation", async () => {
+      // NY HoH, one dependent: 25,000 - 11,200 - 1,000 = 12,800 at 3.9% = 499.20, less the two-person credit $60.
+      const withDependent = await callTool(server, "estimate_state_tax", {
+        stateCode: "NY", taxYear: 2026, incomeBeforeStateDeductions: 25000, filingStatus: "head_of_household", dependents: 1,
+      });
+      expect(withDependent.structuredContent?.data).toMatchObject({ tax: 439 });
+      // NY single, AGI 100,000 plus 10,000 of additions: NYAGI 110,000 enters the recapture (see the calculator test).
+      const withAdditions = await callTool(server, "estimate_state_tax", {
+        stateCode: "NY", taxYear: 2026, incomeBeforeStateDeductions: 100000, filingStatus: "single", stateAdditions: 10000,
+      });
+      expect(withAdditions.structuredContent?.data).toMatchObject({ tax: 5477 });
+      const compared = await callTool(server, "compare_state_taxes", {
+        states: ["NY", "PA"], taxYear: 2026, incomeBeforeStateDeductions: 25000, filingStatus: "head_of_household", dependents: 1,
+      });
+      expect(compared.isError).not.toBe(true);
+    });
+
     it("omits data on errors", async () => {
       const { structuredContent, isError } = await callTool(server, "estimate_state_tax", {
         stateCode: "RI", taxYear: 2026, incomeBeforeStateDeductions: 60000, taxableSocialSecurityBenefits: 20000,

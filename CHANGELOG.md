@@ -4,6 +4,17 @@ All notable changes to irs-taxpayer-mcp.
 
 ## [Unreleased]
 
+### Changed
+
+- Every tool now rejects arguments it does not define (strict input schemas with `additionalProperties: false`). The MCP SDK used to strip them silently, which is how a fact sent to the wrong tool disappeared without an error. Clients that send extra fields now get an input validation error naming the field.
+
+### Added
+
+- `estimate_state_tax` and `compare_state_taxes` take `dependents`, `stateAdditions` (state-specific additions to federal AGI, such as New York 414(h) contributions), and `federalEarnedIncomeCredit`; `generate_tax_plan` takes `stateAdditions` and passes its dependents and federal EITC.
+- New York earned income credit (IT-215): 30% of the federal credit less the household credit allowed, refundable. State results report it in `refundableCredits` (not subtracted from `tax`); the plan reports `stateRefundableCredits` and subtracts it from the state balance and total tax.
+- ISO exercise spread by state: Pennsylvania taxes it as compensation at exercise (PA PIT Guide, DSM-12), New Jersey and Illinois follow the federal treatment (N.J.A.C. 18:35-5.3; IL Schedule M has no stock option addition), and every other state without a declared treatment returns an error when a spread is present.
+- Planner warnings when the state estimate leaves out age 65 or blindness exemptions, or a state earned income credit the profile does not model.
+
 ### Fixed
 
 Found by an independent review of 1.4.0 and 1.5.0:

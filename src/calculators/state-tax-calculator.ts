@@ -40,6 +40,10 @@ export interface StateTaxInput {
   incomeComposition?: StateIncomeComposition;
   /** Dependents claimed on the return; used where the profile defines dependent rules, otherwise ignored. */
   dependents?: number;
+  /** State-specific additions to the federal starting point (for example NY 414(h) contributions). */
+  stateAdditions?: number;
+  /** Federal earned income credit, for states whose credit is a share of it. */
+  federalEarnedIncomeCredit?: number;
 }
 
 export interface StateIncomeComposition {
@@ -62,6 +66,8 @@ export interface StateTaxResult {
   tax: number;
   effectiveRate: number;
   hasLocalTaxes: boolean;
+  /** Refundable state credits (paid even when they exceed tax); not subtracted from `tax`. */
+  refundableCredits: number;
   /** Federal AGI components the state excludes (Social Security, retirement distributions). */
   excludedIncome: number;
   notes?: string;
@@ -108,6 +114,7 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
       tax: 0,
       effectiveRate: 0,
       hasLocalTaxes: false,
+      refundableCredits: 0,
       excludedIncome: 0,
       notes: state.notes,
     };
@@ -129,11 +136,18 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
       );
     }
   }
-  if ((input.incomeComposition?.isoExerciseSpread ?? 0) > 0 && state.stateAlternativeMinimumTax) {
+  const isoSpread = input.incomeComposition?.isoExerciseSpread ?? 0;
+  if (isoSpread > 0 && state.stateAlternativeMinimumTax) {
     throw new UnsupportedStateTaxCalculationError(
       `${state.name} TY${input.taxYear} alternative minimum tax on an ISO exercise spread (${state.stateAlternativeMinimumTax}) is not modeled`,
     );
   }
+  if (isoSpread > 0 && !state.isoExerciseSpreadTreatment) {
+    throw new UnsupportedStateTaxCalculationError(
+      `${state.name} TY${input.taxYear} treatment of an ISO exercise spread is not modeled`,
+    );
+  }
+  const isoCompensation = state.isoExerciseSpreadTreatment?.treatment === "compensation_at_exercise" ? isoSpread : 0;
   if (state.incomeBase === "federal_taxable_income") {
     if (input.federalTaxableIncome === undefined) {
       throw new UnsupportedStateTaxCalculationError(
@@ -144,7 +158,7 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
     if (!brackets || brackets.length === 0) {
       throw new UnsupportedStateTaxCalculationError(`${state.name} brackets are not available`);
     }
-    const adjustedIncome = Math.max(0, input.federalTaxableIncome - excludedIncome);
+    const adjustedIncome = Math.max(0, input.federalTaxableIncome - excludedIncome + isoCompensation + (input.stateAdditions ?? 0));
     const tax = calculateGraduatedTax(adjustedIncome, brackets);
     return {
       stateCode: state.code,
@@ -156,11 +170,12 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
       tax: Math.round(tax),
       effectiveRate: incomeBeforeDeductions > 0 ? tax / incomeBeforeDeductions : 0,
       hasLocalTaxes: state.localTaxes ?? false,
+      refundableCredits: 0,
       excludedIncome,
       notes: state.notes,
     };
   }
-  const stateIncome = Math.max(0, incomeBeforeDeductions - excludedIncome);
+  const stateIncome = Math.max(0, incomeBeforeDeductions - excludedIncome + isoCompensation + (input.stateAdditions ?? 0));
   const pick = (pair: { single: number; married: number } | undefined): number | undefined =>
     pair === undefined ? undefined : (status === "married" ? pair.married : pair.single);
   const maxModeledIncome = override?.maxModeledIncome ?? state.maxModeledIncome;
@@ -230,13 +245,21 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
 
   const creditTiers = override?.incomeTieredCredit
     ?? (state.incomeTieredCredit && (status === "married" ? state.incomeTieredCredit.married : state.incomeTieredCredit.single));
+  let tieredCreditAllowed = 0;
   if (creditTiers) {
     const tier = creditTiers.find(({ maxIncome }) => incomeBeforeDeductions <= maxIncome);
     if (tier) {
       const people = 1 + (status === "married" ? 1 : 0) + dependents;
       const extra = Math.max(0, people - tier.amounts.length) * (tier.beyondLast ?? 0);
-      tax = Math.max(0, tax - (tier.amounts[Math.min(people, tier.amounts.length) - 1] + extra));
+      tieredCreditAllowed = Math.min(tax, tier.amounts[Math.min(people, tier.amounts.length) - 1] + extra);
+      tax -= tieredCreditAllowed;
     }
+  }
+
+  let refundableCredits = 0;
+  if (state.earnedIncomeCredit && (input.federalEarnedIncomeCredit ?? 0) > 0) {
+    const { rate, lessIncomeTieredCredit } = state.earnedIncomeCredit;
+    refundableCredits = Math.max(0, (input.federalEarnedIncomeCredit ?? 0) * rate - (lessIncomeTieredCredit ? tieredCreditAllowed : 0));
   }
 
   return {
@@ -249,6 +272,7 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
     tax: Math.round(tax),
     effectiveRate: incomeBeforeDeductions > 0 ? tax / incomeBeforeDeductions : 0,
     hasLocalTaxes: state.localTaxes ?? false,
+    refundableCredits: Math.round(refundableCredits),
     excludedIncome,
     notes: state.notes,
   };
@@ -363,13 +387,15 @@ export function calculateStateTaxForFederal(
   taxYear: number,
   filingStatus: StateFilingStatus,
   federal: FederalResultForState,
-  context: { dependents?: number; isoExerciseSpread?: number } = {},
+  context: { dependents?: number; isoExerciseSpread?: number; stateAdditions?: number; federalEarnedIncomeCredit?: number } = {},
 ): StateTaxResult | null {
   return calculateStateTax({
     stateCode,
     taxYear,
     filingStatus,
     dependents: context.dependents,
+    stateAdditions: context.stateAdditions,
+    federalEarnedIncomeCredit: context.federalEarnedIncomeCredit,
     incomeBeforeDeductions: federal.adjustedGrossIncome,
     federalTaxableIncome: federal.taxableIncome,
     incomeComposition: {

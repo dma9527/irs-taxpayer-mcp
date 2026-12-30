@@ -39,6 +39,8 @@ def fetch(url, path, layout=False):
 
 
 SOURCES = {
+    "PA-ISO": ("https://pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/papersonalincometaxguide/documents/pitguide_grosscompensation.pdf",
+           ["Federal Statutory Stock Option Also Called Incentive Stock Option", "The value of the option less any amount paid for the option will be taxed as compensation"]),
     "NY": ("https://www.tax.ny.gov/pdf/current_forms/it/it2105i.pdf",
            ["IT-2105-I (2026)", "$107,650 or less", "16,050", "11,200", "586 plus 5.40%", "4,191 plus 5.90%", "1,174 plus 5.40%",
             "8,391 plus 5.90%", "879 plus 5.40%", "5,564 plus 5.90%", "2,509,714 plus 10.9%", "2,477,939 plus 10.9%", "2,493,894 plus 10.9%"]),

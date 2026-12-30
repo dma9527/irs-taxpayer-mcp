@@ -15,6 +15,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "aboveTheLineDeductions": {
           "description": "Above-the-line deductions (HSA, student loan interest, etc.)",
@@ -437,6 +438,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "filingStatus": {
           "description": "Filing status",
@@ -511,6 +513,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "dependents": {
           "description": "Number of qualifying dependents",
@@ -591,6 +594,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "expectedAnnualIncome": {
           "description": "Expected total annual income",
@@ -685,6 +689,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "aboveTheLineDeductions": {
           "description": "Above-the-line deductions",
@@ -1018,6 +1023,9 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
                 "hasLocalTaxes": {
                   "type": "boolean",
                 },
+                "refundableCredits": {
+                  "type": "number",
+                },
                 "stateCode": {
                   "type": "string",
                 },
@@ -1037,6 +1045,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
                 "adjustedIncome",
                 "effectiveRate",
                 "hasLocalTaxes",
+                "refundableCredits",
               ],
               "type": "object",
             },
@@ -1103,6 +1112,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "annualSalary": {
           "description": "Annual salary from this job",
@@ -1218,6 +1228,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "category": {
           "description": "Filter by deduction category (default: all)",
@@ -1288,6 +1299,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "age65OrOlder": {
           "type": "boolean",
@@ -1403,6 +1415,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "taxYear": {
           "description": "Tax year (default: 2026)",
@@ -1463,6 +1476,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "filedElectronically": {
           "description": "Whether the return was e-filed",
@@ -1523,6 +1537,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "formNumber": {
           "description": "IRS form number (e.g., '1040', 'W-2', '1099-NEC', 'Schedule C')",
@@ -1586,6 +1601,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "category": {
           "description": "Filter by category (default: all)",
@@ -1660,6 +1676,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "agi": {
           "description": "Adjusted Gross Income",
@@ -1787,6 +1804,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "accountType": {
           "description": "Specific account (e.g., 'roth_ira', '401k', 'hsa', 'sep_ira'). Leave empty for all",
@@ -1847,6 +1865,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "strategyId": {
           "description": "Strategy ID (e.g., 'backdoor_roth', 'mega_backdoor_roth', 'roth_conversion_ladder', 'tax_loss_harvesting', 'tax_gain_harvesting'). Leave empty for all",
@@ -1907,6 +1926,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "advancePayments": {
           "description": "Form 1095-A column C annual total (APTC)",
@@ -2057,6 +2077,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "agi": {
           "description": "Adjusted Gross Income",
@@ -2154,6 +2175,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "stateCode": {
           "description": "Two-letter state code (e.g., 'CA', 'TX', 'NY')",
@@ -2219,9 +2241,21 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
+        "dependents": {
+          "description": "Dependents claimed on the return; used where the state profile models dependent rules (New York)",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer",
+        },
         "earlyRetirementDistributionSubjectToPenalty": {
           "description": "Part of the taxable retirement distributions subject to the federal 10% early-distribution tax",
+          "minimum": 0,
+          "type": "number",
+        },
+        "federalEarnedIncomeCredit": {
+          "description": "Federal earned income credit, for states whose refundable credit is a share of it (New York)",
           "minimum": 0,
           "type": "number",
         },
@@ -2248,6 +2282,11 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
         },
         "netLongTermCapitalGain": {
           "description": "Net long-term capital gain included in the income above (Washington capital gains excise)",
+          "minimum": 0,
+          "type": "number",
+        },
+        "stateAdditions": {
+          "description": "State-specific additions to federal AGI, such as New York 414(h) contributions or other states' municipal bond interest",
           "minimum": 0,
           "type": "number",
         },
@@ -2308,6 +2347,9 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
             "hasLocalTaxes": {
               "type": "boolean",
             },
+            "refundableCredits": {
+              "type": "number",
+            },
             "stateCode": {
               "type": "string",
             },
@@ -2327,6 +2369,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
             "adjustedIncome",
             "effectiveRate",
             "hasLocalTaxes",
+            "refundableCredits",
           ],
           "type": "object",
         },
@@ -2377,9 +2420,21 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
+        "dependents": {
+          "description": "Dependents claimed on the return; used where the state profile models dependent rules (New York)",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer",
+        },
         "earlyRetirementDistributionSubjectToPenalty": {
           "description": "Part of the taxable retirement distributions subject to the federal 10% early-distribution tax",
+          "minimum": 0,
+          "type": "number",
+        },
+        "federalEarnedIncomeCredit": {
+          "description": "Federal earned income credit, for states whose refundable credit is a share of it (New York)",
           "minimum": 0,
           "type": "number",
         },
@@ -2406,6 +2461,11 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
         },
         "netLongTermCapitalGain": {
           "description": "Net long-term capital gain included in the income above (Washington capital gains excise)",
+          "minimum": 0,
+          "type": "number",
+        },
+        "stateAdditions": {
+          "description": "State-specific additions to federal AGI, such as New York 414(h) contributions or other states' municipal bond interest",
           "minimum": 0,
           "type": "number",
         },
@@ -2500,6 +2560,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {},
       "type": "object",
     },
@@ -2555,6 +2616,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "charitableGiving": {
           "description": "YTD charitable donations",
@@ -2681,6 +2743,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "dependents": {
           "maximum": 9007199254740991,
@@ -2764,6 +2827,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "businessExpenses": {
           "description": "Total business expenses (Schedule C)",
@@ -2880,6 +2944,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "filingStatus": {
           "enum": [
@@ -2991,6 +3056,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "agi": {
           "description": "Adjusted Gross Income",
@@ -3100,6 +3166,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "dependents": {
           "description": "Number of qualifying children (maximum 20)",
@@ -3202,6 +3269,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "age": {
           "description": "Taxpayer age (needed for senior bonus)",
@@ -3314,6 +3382,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "filingStatus": {
           "description": "Filing status for specific comparisons (default: single)",
@@ -3392,6 +3461,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "aboveTheLineDeductions": {
           "description": "HSA, student loan interest, educator expenses, etc.",
@@ -3702,6 +3772,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "filingStatus": {
           "enum": [
@@ -3850,6 +3921,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "filedExtension": {
           "description": "Did you file an extension?",
@@ -3933,6 +4005,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "age65OrOlder": {
           "description": "Taxpayer is 65 or older",
@@ -4088,6 +4161,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "age65OrOlder": {
           "description": "Taxpayer is 65 or older",
@@ -4278,6 +4352,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "businessMeals": {
           "description": "Business meal deductions",
@@ -4410,6 +4485,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "boughtEV": {
           "description": "Bought an electric vehicle",
@@ -4550,6 +4626,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "filingStatus": {
           "enum": [
@@ -4672,6 +4749,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "age": {
           "description": "Your age at your birthday in the tax year",
@@ -4796,6 +4874,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "currentAge": {
           "maximum": 9007199254740991,
@@ -4924,6 +5003,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "capitalGains": {
           "type": "number",
@@ -5041,6 +5121,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "age": {
           "maximum": 9007199254740991,
@@ -5185,6 +5266,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "topic": {
           "description": "Tax topic to look up (e.g., 'wash sale rule', 'ISO vs NSO', 'AOTC and LLC same year', 'gift tax', 'estimated tax penalty')",
@@ -5248,6 +5330,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "formNumber": {
           "description": "IRS form (e.g., '1040', 'Schedule C', 'Schedule D', 'Form 8949', 'W-4')",
@@ -5311,6 +5394,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "actual": {
           "description": "What the tool returned",
@@ -5391,6 +5475,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
     },
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false,
       "properties": {
         "business": {
           "additionalProperties": false,
@@ -5667,6 +5752,11 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
           },
           "type": "object",
         },
+        "stateAdditions": {
+          "description": "State-specific additions to federal AGI, such as New York 414(h) contributions or other states' municipal bond interest",
+          "minimum": 0,
+          "type": "number",
+        },
         "stateCode": {
           "maxLength": 2,
           "minLength": 2,
@@ -5886,6 +5976,9 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
                 "stateBalance": {
                   "type": "number",
                 },
+                "stateRefundableCredits": {
+                  "type": "number",
+                },
                 "stateTax": {
                   "type": "number",
                 },
@@ -5917,6 +6010,7 @@ exports[`E2E Smoke Test > server starts, initializes, lists tools, and calls a t
                 "federalTaxAfterRefundableCredits",
                 "employeeFica",
                 "stateTax",
+                "stateRefundableCredits",
                 "totalTax",
                 "takeHomeIncome",
                 "federalBalance",

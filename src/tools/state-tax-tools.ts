@@ -117,6 +117,9 @@ export function registerStateTaxTools(server: McpServer): void {
       taxableRetirementDistributions: z.number().min(0).optional().describe("Taxable retirement distributions included in the income above"),
       earlyRetirementDistributionSubjectToPenalty: z.number().min(0).optional().describe("Part of the taxable retirement distributions subject to the federal 10% early-distribution tax"),
       netLongTermCapitalGain: z.number().min(0).optional().describe("Net long-term capital gain included in the income above (Washington capital gains excise)"),
+      dependents: z.number().int().min(0).optional().describe("Dependents claimed on the return; used where the state profile models dependent rules (New York)"),
+      stateAdditions: z.number().min(0).optional().describe("State-specific additions to federal AGI, such as New York 414(h) contributions or other states' municipal bond interest"),
+      federalEarnedIncomeCredit: z.number().min(0).optional().describe("Federal earned income credit, for states whose refundable credit is a share of it (New York)"),
     },
     async ({
       stateCode,
@@ -129,6 +132,9 @@ export function registerStateTaxTools(server: McpServer): void {
       taxableRetirementDistributions,
       earlyRetirementDistributionSubjectToPenalty,
       netLongTermCapitalGain,
+      dependents,
+      stateAdditions,
+      federalEarnedIncomeCredit,
     }) => {
       const state = getStateInfo(stateCode);
       if (!state) {
@@ -164,6 +170,9 @@ export function registerStateTaxTools(server: McpServer): void {
           incomeBeforeDeductions: stateIncome,
           filingStatus: status,
           federalTaxableIncome,
+          dependents,
+          stateAdditions,
+          federalEarnedIncomeCredit,
           incomeComposition: {
             taxableSocialSecurityBenefits,
             taxableRetirementDistributions,
@@ -194,7 +203,7 @@ export function registerStateTaxTools(server: McpServer): void {
         };
       }
 
-      const { adjustedIncome, deduction, tax, effectiveRate } = result;
+      const { adjustedIncome, deduction, tax, effectiveRate, refundableCredits } = result;
 
       const lines = [
         `## ${state.name} — Estimated State Tax`,
@@ -206,6 +215,7 @@ export function registerStateTaxTools(server: McpServer): void {
         `| Taxable Income | $${adjustedIncome.toLocaleString()} |`,
         `| **Estimated State Tax** | **$${Math.round(tax).toLocaleString()}** |`,
         `| Effective State Rate | ${(effectiveRate * 100).toFixed(2)}% |`,
+        refundableCredits > 0 ? `| Refundable State Credits | -$${refundableCredits.toLocaleString()} |` : "",
         "",
         state.localTaxes ? "⚠️ Does not include local/city income taxes" : "",
         state.notes ? `📝 ${state.notes}` : "",
@@ -233,6 +243,9 @@ export function registerStateTaxTools(server: McpServer): void {
       taxableRetirementDistributions: z.number().min(0).optional().describe("Taxable retirement distributions included in the income above"),
       earlyRetirementDistributionSubjectToPenalty: z.number().min(0).optional().describe("Part of the taxable retirement distributions subject to the federal 10% early-distribution tax"),
       netLongTermCapitalGain: z.number().min(0).optional().describe("Net long-term capital gain included in the income above (Washington capital gains excise)"),
+      dependents: z.number().int().min(0).optional().describe("Dependents claimed on the return; used where the state profile models dependent rules (New York)"),
+      stateAdditions: z.number().min(0).optional().describe("State-specific additions to federal AGI, such as New York 414(h) contributions or other states' municipal bond interest"),
+      federalEarnedIncomeCredit: z.number().min(0).optional().describe("Federal earned income credit, for states whose refundable credit is a share of it (New York)"),
     },
     async ({
       states,
@@ -245,6 +258,9 @@ export function registerStateTaxTools(server: McpServer): void {
       taxableRetirementDistributions,
       earlyRetirementDistributionSubjectToPenalty,
       netLongTermCapitalGain,
+      dependents,
+      stateAdditions,
+      federalEarnedIncomeCredit,
     }) => {
       const hasExplicitIncome = incomeBeforeStateDeductions !== undefined;
       const hasLegacyIncome = taxableIncome !== undefined;
@@ -287,6 +303,9 @@ export function registerStateTaxTools(server: McpServer): void {
             incomeBeforeDeductions: stateIncome,
             filingStatus: status,
             federalTaxableIncome,
+            dependents,
+            stateAdditions,
+            federalEarnedIncomeCredit,
             incomeComposition: {
             taxableSocialSecurityBenefits,
             taxableRetirementDistributions,

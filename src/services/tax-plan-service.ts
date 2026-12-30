@@ -73,6 +73,7 @@ export const TaxPlanSchema = z.object({
     federalTaxAfterRefundableCredits: z.number(),
     employeeFica: z.number(),
     stateTax: z.number(),
+    stateRefundableCredits: z.number(),
     totalTax: z.number(),
     takeHomeIncome: z.number(),
     federalBalance: z.number(),
@@ -394,6 +395,7 @@ export function buildTaxPlan(
 
   let stateTax = 0;
   let stateBalance = 0;
+  let stateRefundableCredits = 0;
   const federalSource = FEDERAL_SOURCES[params.taxYear];
   if (!federalSource) {
     fail(
@@ -409,6 +411,8 @@ export function buildTaxPlan(
       stateResult = calculateStateTaxForFederal(params.stateCode, params.taxYear, params.filingStatus, federalResult, {
         dependents: (params.family?.qualifyingChildrenForCtc ?? 0) + (params.family?.otherDependentsForOdc ?? 0),
         isoExerciseSpread: income.isoExerciseSpread,
+        stateAdditions: params.stateAdditions,
+        federalEarnedIncomeCredit: earnedIncomeCredit,
       });
     } catch (error) {
       if (error instanceof UnsupportedStateTaxCalculationError) {
@@ -428,7 +432,8 @@ export function buildTaxPlan(
       );
     }
     stateTax = stateResult.tax;
-    stateBalance = stateTax - (params.payments?.stateWithholding ?? 0);
+    stateRefundableCredits = stateResult.refundableCredits;
+    stateBalance = stateTax - stateRefundableCredits - (params.payments?.stateWithholding ?? 0);
     const stateSource = getStateCalculationInfo(
       params.stateCode,
       params.taxYear,
@@ -439,7 +444,7 @@ export function buildTaxPlan(
   const federalPayments = (params.payments?.federalWithholding ?? 0)
     + (params.payments?.estimatedPayments ?? 0);
   const federalBalance = federalTaxAfterRefundableCredits - federalPayments;
-  const totalTax = federalTaxAfterRefundableCredits + employeeFica + stateTax;
+  const totalTax = federalTaxAfterRefundableCredits + employeeFica + stateTax - stateRefundableCredits;
   const takeHomeIncome = calculatorGrossIncome - totalTax;
   const refundableCredits = earnedIncomeCredit
     + federalResult.additionalChildTaxCredit
@@ -456,6 +461,20 @@ export function buildTaxPlan(
     warnings.push(
       "Part-year, nonresident, local, multi-state allocation, and state-specific income adjustments are not modeled.",
     );
+    const stateProfile = getStateCalculationInfo(params.stateCode, params.taxYear);
+    const stateName = stateProfile?.name ?? params.stateCode.toUpperCase();
+    const family = params.family;
+    if (stateProfile && stateProfile.taxType !== "none"
+      && (family?.age65OrOlder || family?.spouseAge65OrOlder || family?.blind || family?.spouseBlind)) {
+      warnings.push(
+        `${stateName} age 65 and blindness exemptions or credits are not included, so the state estimate may be too high.`,
+      );
+    }
+    if (stateProfile && stateProfile.taxType !== "none" && !stateProfile.earnedIncomeCredit && earnedIncomeCredit > 0) {
+      warnings.push(
+        `The ${stateName} earned income credit, if any, is not included, so the state result may be too high.`,
+      );
+    }
     if (params.taxYear < 2026 && (params.filingStatus === "head_of_household"
       || params.filingStatus === "married_filing_separately")) {
       warnings.push(
@@ -520,7 +539,7 @@ export function buildTaxPlan(
     {
       step: "total_tax",
       amount: totalTax,
-      description: "Federal tax, employee FICA, and supported state tax.",
+      description: "Federal tax, employee FICA, and supported state tax, less refundable state credits.",
     },
   ];
 
@@ -560,6 +579,7 @@ export function buildTaxPlan(
       federalTaxAfterRefundableCredits,
       employeeFica,
       stateTax,
+      stateRefundableCredits,
       totalTax,
       takeHomeIncome,
       federalBalance,
@@ -591,6 +611,7 @@ export function buildTaxPlan(
     `Federal tax after refundable credits: ${currency(federalTaxAfterRefundableCredits)}`,
     `Employee FICA: ${currency(employeeFica)}`,
     `State tax: ${currency(stateTax)}`,
+    ...(stateRefundableCredits > 0 ? [`Refundable state credits: ${currency(stateRefundableCredits)}`] : []),
     `Total modeled tax: ${currency(totalTax)}`,
     `Take-home income: ${currency(takeHomeIncome)}`,
     "",

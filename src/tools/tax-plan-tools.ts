@@ -1,6 +1,5 @@
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { ShapeOutput } from "@modelcontextprotocol/sdk/server/zod-compat.js";
 import {
   TAXPAYER_FACTS_SHAPE,
   TaxpayerFactsSchema,
@@ -23,7 +22,8 @@ const TAX_PLAN_OUTPUT_SCHEMA = {
   plan: TaxPlanSchema.optional(),
 };
 
-type TaxPlanInput = ShapeOutput<typeof TAXPAYER_FACTS_SHAPE>;
+const TAX_PLAN_INPUT_SCHEMA = z.object(TAXPAYER_FACTS_SHAPE).strict();
+type TaxPlanInput = z.infer<typeof TAX_PLAN_INPUT_SCHEMA>;
 
 export function registerTaxPlanTools(server: McpServer): void {
   const handler = wrapToolHandler<TaxPlanInput>(async (params) => {
@@ -50,12 +50,12 @@ export function registerTaxPlanTools(server: McpServer): void {
     }
   });
 
-  server.registerTool<typeof TAX_PLAN_OUTPUT_SCHEMA, typeof TAXPAYER_FACTS_SHAPE>(
+  server.registerTool<typeof TAX_PLAN_OUTPUT_SCHEMA, typeof TAX_PLAN_INPUT_SCHEMA>(
     "generate_tax_plan",
     {
       description:
         "Generate a deterministic, privacy-first local tax plan with structured results, assumptions, source provenance, calculation trace, and explicit unsupported boundaries.",
-      inputSchema: TAXPAYER_FACTS_SHAPE,
+      inputSchema: TAX_PLAN_INPUT_SCHEMA,
       outputSchema: TAX_PLAN_OUTPUT_SCHEMA,
       annotations: {
         readOnlyHint: true,

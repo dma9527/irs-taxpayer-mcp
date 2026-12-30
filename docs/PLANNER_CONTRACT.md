@@ -43,6 +43,7 @@ Files are limited to 1 MiB and symbolic links are rejected. Newly generated file
 | `business` | QBI, SSTB, W-2 wage, and qualified-property limitation facts. |
 | `payments` | Federal withholding, state withholding, and estimated payments. |
 | `stateCode` | Optional exact-year supported state estimate. |
+| `stateAdditions` | Optional state-specific additions to federal AGI (for example New York 414(h) contributions). |
 
 The planner reduces medical expenses by 7.5% of AGI and adds them and mortgage interest to `deductions.itemized`, so do not include either in that total. Spouse blindness is accepted only for married filing jointly.
 

@@ -359,6 +359,26 @@ describe("TY2026 state profiles", () => {
       expect(ny(status, income)?.tax).toBe(expected);
     });
 
+    it("adds the refundable NY earned income credit: 30% of the federal credit less the household credit allowed (IT-215)", () => {
+      // 15,000 - 8,000 = 7,000 at 3.9% = 273; household credit $45; EIC 0.3 x 600 - 45 = 135.
+      const result = calculateStateTax({ stateCode: "NY", taxYear: 2026, incomeBeforeDeductions: 15000, filingStatus: "single", federalEarnedIncomeCredit: 600 });
+      expect(result?.tax).toBe(228);
+      expect(result?.refundableCredits).toBe(135);
+      // No tax before credits, so no household credit is allowed and the full 30% is refunded.
+      const low = calculateStateTax({ stateCode: "NY", taxYear: 2026, incomeBeforeDeductions: 8000, filingStatus: "single", federalEarnedIncomeCredit: 600 });
+      expect(low?.tax).toBe(0);
+      expect(low?.refundableCredits).toBe(180);
+      // States without a modeled EIC report none.
+      expect(calculateStateTax({ stateCode: "PA", taxYear: 2026, incomeBeforeDeductions: 15000, federalEarnedIncomeCredit: 600 })?.refundableCredits).toBe(0);
+    });
+
+    it("adds state additions to NYAGI before the recapture and deductions", () => {
+      // NYAGI 100,000 + 10,000 = 110,000, taxable 102,000: same worksheet 7 figures as the Social Security case below.
+      const result = calculateStateTax({ stateCode: "NY", taxYear: 2026, incomeBeforeDeductions: 100000, filingStatus: "single", stateAdditions: 10000 });
+      expect(result?.tax).toBe(5477);
+      expect(result?.adjustedIncome).toBe(102000);
+    });
+
     it("measures the recapture on NYAGI after the Social Security subtraction", () => {
       // NYAGI 110,000, taxable 102,000: 6,018 vs schedule 5,450.65; (567.35 x 0.047) + 5,450.65.
       expect(ny("single", 130000, 20000)?.tax).toBe(5477);

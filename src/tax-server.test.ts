@@ -67,7 +67,7 @@ describe("server instructions", () => {
     const { instructions, toolInputFields } = await connect();
     const mentioned = new Set(instructions.match(/\b[a-z]+(?:_[a-z0-9]+)+\b/g) ?? []);
 
-    // Other tools silently ignore fields they do not define, so routing part of the facts elsewhere loses the rest.
+    // Splitting planner facts across tools cannot give one complete calculation.
     expect([...mentioned]).toEqual(["generate_tax_plan"]);
     expect(instructions).toMatch(/rents, royalties, or passive activities/);
     expect(instructions).toMatch(/before the SALT cap/);
@@ -99,5 +99,55 @@ describe("server instructions", () => {
 
     expect(instructions).not.toMatch(/[\u2013\u2014\u2190-\u21FF]/);
     expect(instructions).not.toMatch(/comprehensive/i);
+  });
+});
+
+describe("tool input validation", () => {
+  async function callWith(name: string, args: Record<string, unknown>) {
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await createTaxServer().connect(serverTransport);
+    const client = new Client({ name: "strict-input-test", version: "1.0.0" });
+    await client.connect(clientTransport);
+    try {
+      const result = await client.callTool({ name, arguments: args });
+      const text = Array.isArray(result.content)
+        ? result.content.map((part) => (typeof part === "object" && part !== null && "text" in part ? String(part.text) : "")).join(" ")
+        : "";
+      return { isError: result.isError === true, text };
+    } catch (error) {
+      return { isError: true, text: error instanceof Error ? error.message : String(error) };
+    } finally {
+      await client.close();
+    }
+  }
+
+  it("rejects a field the tool does not define instead of dropping it", async () => {
+    const base = { taxYear: 2026, filingStatus: "single", grossIncome: 200000 };
+    expect((await callWith("calculate_federal_tax", base)).isError).toBe(false);
+    const rejected = await callWith("calculate_federal_tax", { ...base, medicalExpenses: 30000 });
+    expect(rejected.isError).toBe(true);
+    expect(rejected.text).toMatch(/medicalExpenses/);
+  });
+
+  it("rejects an unknown top-level field in generate_tax_plan", async () => {
+    const rejected = await callWith("generate_tax_plan", {
+      taxYear: 2026,
+      filingStatus: "single",
+      income: { w2: 100000 },
+      netInvestmentIncome: 5000,
+    });
+    expect(rejected.isError).toBe(true);
+    expect(rejected.text).toMatch(/netInvestmentIncome/);
+  });
+
+  it("publishes additionalProperties false for every tool", async () => {
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await createTaxServer().connect(serverTransport);
+    const client = new Client({ name: "strict-schema-test", version: "1.0.0" });
+    await client.connect(clientTransport);
+    const { tools } = await client.listTools();
+    await client.close();
+    const open = tools.filter((tool) => tool.inputSchema.additionalProperties !== false).map((tool) => tool.name);
+    expect(open).toEqual([]);
   });
 });

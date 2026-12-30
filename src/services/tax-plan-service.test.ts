@@ -218,3 +218,57 @@ describe("buildTaxPlan review fixes (1.5.0)", () => {
     },
   );
 });
+
+describe("buildTaxPlan ISO spread in states that depart from federal treatment", () => {
+  const facts = (stateCode: string): TaxpayerFacts => ({
+    taxYear: 2026,
+    filingStatus: "single",
+    income: { w2: 100000, isoExerciseSpread: 50000 },
+    stateCode,
+  });
+
+  it("taxes the spread as Pennsylvania compensation at exercise (DSM-12)", () => {
+    // (100,000 + 50,000) x 3.07% = 4,605.
+    expect(buildTaxPlan(facts("PA"), OPTIONS).plan.results.stateTax).toBe(4605);
+  });
+
+  it("keeps New Jersey on the federal treatment (N.J.A.C. 18:35-5.3)", () => {
+    const withSpread = buildTaxPlan(facts("NJ"), OPTIONS).plan.results.stateTax;
+    const without = buildTaxPlan({ ...facts("NJ"), income: { w2: 100000 } }, OPTIONS).plan.results.stateTax;
+    expect(withSpread).toBe(without);
+  });
+
+  it.each(["MA", "MS"])("fails closed in %s, whose ISO treatment is not verified", (stateCode) => {
+    expect(() => buildTaxPlan(facts(stateCode), OPTIONS)).toThrow(/ISO exercise spread/);
+  });
+});
+
+describe("buildTaxPlan state refundable credits", () => {
+  it("subtracts the NY earned income credit from the state balance and total tax", () => {
+    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 15000 }, stateCode: "NY" };
+    const { results } = buildTaxPlan(facts, OPTIONS).plan;
+    // No children and no other refundable credit, so refundableCredits is the federal EITC.
+    const federalEitc = results.refundableCredits;
+    expect(federalEitc).toBeGreaterThan(0);
+    // NY tax before credits: (15,000 - 8,000) x 3.9% = 273; household credit $45.
+    expect(results.stateTax).toBe(228);
+    expect(results.stateRefundableCredits).toBe(Math.round(0.3 * federalEitc - 45));
+    expect(results.stateBalance).toBe(results.stateTax - results.stateRefundableCredits);
+    expect(results.totalTax).toBeCloseTo(results.federalTaxAfterRefundableCredits + results.employeeFica + results.stateTax - results.stateRefundableCredits, 6);
+  });
+});
+
+describe("buildTaxPlan state warnings for unmodeled personal facts", () => {
+  it("warns that state age and blindness exemptions are not included", () => {
+    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 60000 }, family: { age65OrOlder: true }, stateCode: "NJ" };
+    expect(buildTaxPlan(facts, OPTIONS).plan.warnings.join(" ")).toMatch(/New Jersey age 65 and blindness exemptions or credits are not included/);
+    const young: TaxpayerFacts = { ...facts, family: {} };
+    expect(buildTaxPlan(young, OPTIONS).plan.warnings.join(" ")).not.toMatch(/age 65 and blindness/);
+  });
+
+  it("warns about a state earned income credit only where the profile does not model one", () => {
+    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 15000 }, stateCode: "PA" };
+    expect(buildTaxPlan(facts, OPTIONS).plan.warnings.join(" ")).toMatch(/Pennsylvania earned income credit, if any, is not included/);
+    expect(buildTaxPlan({ ...facts, stateCode: "NY" }, OPTIONS).plan.warnings.join(" ")).not.toMatch(/earned income credit, if any/);
+  });
+});

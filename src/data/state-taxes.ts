@@ -63,10 +63,17 @@ export interface StateInfo {
   personalCredit?: { single: number; married: number };
   /** Credit reduced by reductionPerExemption per exemption for each step (or part) of federal AGI above agiThreshold. */
   personalCreditPhaseout?: { agiThreshold: { single: number; married: number }; step: number; reductionPerExemption: number };
+  /** Refundable state earned income credit: rate x federal EIC, less the income-tiered credit allowed when set. */
+  earnedIncomeCredit?: { rate: number; lessIncomeTieredCredit: boolean; source: string };
   /** Exemption per dependent, applied when the caller passes a dependent count. */
   dependentExemption?: number;
   /** The state has its own alternative minimum tax; an ISO exercise spread fails closed. Value names the form. */
   stateAlternativeMinimumTax?: string;
+  /**
+   * How a positive ISO exercise spread is taxed: "federal" adds nothing (no regular income at exercise),
+   * "compensation_at_exercise" adds it to state income. Undeclared fails closed. Sources cite each declaration.
+   */
+  isoExerciseSpreadTreatment?: { treatment: "federal" | "compensation_at_exercise"; source: string };
   /** Nonrefundable credit chosen by federal AGI tier and household size (New York household credit). */
   incomeTieredCredit?: { single: IncomeTier[]; married: IncomeTier[] };
   /**
@@ -530,6 +537,7 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         exemptionIncomeLimit: { single: 250000, married: 500000 },
         notes: "Dependent and age 65 or blind exemptions and Illinois subtractions such as retirement income are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "excluded", sources: ["https://tax.illinois.gov/individuals/pension.html"] },
+        isoExerciseSpreadTreatment: { treatment: "federal", source: "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-m-instr.pdf (base income starts from federal AGI; no stock option addition)" },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
     ),
@@ -540,6 +548,7 @@ export const STATE_TAX_CALCULATION_DATA: Record<
       {
         notes: "PA taxes eight income classes without federal adjustments; local earned income taxes and Tax Forgiveness are not modeled. Retirement distributions are treated as paid after retiring under the plan; early distributions return an error",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "excluded_unless_early", sources: ["https://pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf"] },
+        isoExerciseSpreadTreatment: { treatment: "compensation_at_exercise", source: "https://pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/papersonalincometaxguide/documents/pitguide_grosscompensation.pdf" },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
     ),
@@ -739,6 +748,7 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         personalExemption: { single: 1000, married: 2000 },
         notes: "Table B applies to HoH and Table A to MFS. Dependent, age 65, and blind exemptions, NJ exclusions, and the property tax deduction are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", sources: ["https://nj.gov/treasury/taxation/pdf/anchor/anchor-home-income.pdf"] },
+        isoExerciseSpreadTreatment: { treatment: "federal", source: "N.J.A.C. 18:35-5.3: stock options are reported in the same year and manner as in federal AGI" },
         filingStatusOverrides: { head_of_household: { brackets: NJ_TABLE_B }, married_filing_separately: {} },
       },
     ),
@@ -751,6 +761,7 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         marriedBrackets: NY_2026_JOINT,
         standardDeduction: { single: 8000, married: 16050 },
         dependentExemption: 1000,
+        earnedIncomeCredit: { rate: 0.3, lessIncomeTieredCredit: true, source: "https://www.tax.ny.gov/pdf/2025/inc/it215_2025_fill_in.pdf (lines 10 to 16)" },
         incomeTieredCredit: { single: NY_HOUSEHOLD_CREDIT_SINGLE, married: NY_HOUSEHOLD_CREDIT_TABLE_2 },
         // IT-2105-I (2026) tax computation worksheets 1 to 16.
         taxBenefitRecapture: {
@@ -760,7 +771,7 @@ export const STATE_TAX_CALCULATION_DATA: Record<
           worksheets: { single: NY_RECAPTURE_SINGLE, married: NY_RECAPTURE_JOINT },
           allIncomeAgi: 25000000,
         },
-        notes: "New York State tax only; New York City and Yonkers taxes are not modeled. Above $107,650 NYAGI the tax benefit recapture worksheets apply. The rate schedule is used below $65,000, where IT-201 uses the Tax Table, so results can differ by a few dollars. Dependent exemptions ($1,000 each) and the household credit column for household size apply when the caller passes a dependent count (the planner does; estimate_state_tax assumes none, which understates the credit and overstates tax). Filers who can be claimed as a dependent get a credit they cannot take. NYAGI is federal AGI less taxable Social Security; NY additions such as 414(h) contributions and other states' municipal bond interest are not added. The dependent filer standard deduction, itemized deductions, the pension and annuity exclusion, and the refundable NY earned income credit are not modeled",
+        notes: "New York State tax only; New York City and Yonkers taxes are not modeled. Above $107,650 NYAGI the tax benefit recapture worksheets apply. The rate schedule is used below $65,000, where IT-201 uses the Tax Table, so results can differ by a few dollars. Dependent exemptions ($1,000 each) and the household credit column for household size apply when the caller passes a dependent count (the planner does; estimate_state_tax assumes none, which understates the credit and overstates tax). Filers who can be claimed as a dependent get a credit they cannot take. NYAGI is federal AGI less taxable Social Security; NY additions such as 414(h) contributions and other states' municipal bond interest are not added. The dependent filer standard deduction, itemized deductions, the pension and annuity exclusion, and the New York City earned income credit are not modeled. The NYS earned income credit (30% of the federal credit, IT-215) is reported in refundableCredits when the federal credit is passed",
         federalIncomeTreatment: { socialSecurity: "excluded", sources: ["https://www.tax.ny.gov/pdf/2025/inc/it201_2025_fill_in.pdf"] },
         filingStatusOverrides: {
           head_of_household: {

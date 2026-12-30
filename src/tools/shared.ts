@@ -132,11 +132,13 @@ export function registerTaxTool(
     ? { ...TAX_TOOL_OUTPUT_SCHEMA, data: options.dataSchema.optional() }
     : TAX_TOOL_OUTPUT_SCHEMA;
 
-  server.registerTool<typeof outputSchema, ZodRawShapeCompat>(
+  // Strict input: the SDK would otherwise strip unknown arguments, so a fact meant for another tool vanished silently.
+  const strictInputSchema = z.object(inputSchema).strict();
+  server.registerTool<typeof outputSchema, typeof strictInputSchema>(
     name,
     {
       description,
-      inputSchema,
+      inputSchema: strictInputSchema,
       outputSchema,
       annotations: READ_ONLY_TOOL_ANNOTATIONS,
     },
@@ -181,6 +183,7 @@ export const StateTaxDataSchema = z.object({
   adjustedIncome: z.number(),
   effectiveRate: z.number(),
   hasLocalTaxes: z.boolean(),
+  refundableCredits: z.number(),
 });
 export type StateTaxData = z.infer<typeof StateTaxDataSchema>;
 

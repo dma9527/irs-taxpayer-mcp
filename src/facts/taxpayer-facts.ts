@@ -125,6 +125,9 @@ export const TAXPAYER_FACTS_SHAPE = {
   education: EducationSchema.optional(),
   business: BusinessSchema.optional(),
   stateCode: z.string().length(2).regex(/^[A-Za-z]{2}$/).optional(),
+  stateAdditions: z.number().min(0).optional().describe(
+    "State-specific additions to federal AGI, such as New York 414(h) contributions or other states' municipal bond interest",
+  ),
   payments: PaymentsSchema.optional(),
 };
 

@@ -4,6 +4,8 @@ All notable changes to irs-taxpayer-mcp.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-30
+
 ### Changed
 
 - Every tool now rejects arguments it does not define (strict input schemas with `additionalProperties: false`). The MCP SDK used to strip them silently, which is how a fact sent to the wrong tool disappeared without an error. Clients that send extra fields now get an input validation error naming the field.

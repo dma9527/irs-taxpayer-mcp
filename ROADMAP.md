@@ -1,10 +1,10 @@
 # irs-taxpayer-mcp Roadmap
 
-_Last updated: 2026-12-28._
+_Last updated: 2026-12-30._
 
 ## Current Baseline
 
-Version 1.5.0 is a privacy-first deterministic TY2024 through TY2026 estimation and planning engine with 45 MCP tools plus direct no-model local onboarding. It is not tax preparation or filing software.
+Version 1.6.0 is a privacy-first deterministic TY2024 through TY2026 estimation and planning engine with 45 MCP tools plus direct no-model local onboarding. It is not tax preparation or filing software.
 
 ### P0 accuracy and transport work completed
 
@@ -203,3 +203,4 @@ This phase begins only after the filing-grade verification gates are met.
 | 1.3.1 | 2026-12-10 | cross-spawn 7.1.2 for Windows injection advisories; official 2026 Tax Table verified (2,062 of 2,062 rows). |
 | 1.4.0 | 2026-12-23 | New York TY2026 profile (IT-2105-I 2026 rates, household credit, Social Security subtraction; AGI above $107,650 fails closed); 212 NY golden cases; source checker reports blocked fetches. |
 | 1.5.0 | 2026-12-28 | NY tax benefit recapture (first worksheet per status, NYAGI above $25,000,000); server instructions to collect every fact before one calculation; planner takes ISO spread, blindness, medical, and mortgage facts; every NY schedule and credit row checked against DTF; 20-minute npm wait. |
+| 1.6.0 | 2026-12-30 | Strict tool inputs (unknown arguments return an error); NY recapture worksheets 2 to 16, dependents, and earned income credit; state ISO treatment; age 65, blind, and dependent rules for 12 states; fixes from the 1.5.0 review. |

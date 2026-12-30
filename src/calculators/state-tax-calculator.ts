@@ -211,6 +211,11 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
   if (incomeBeforeDeductions <= exemptionIncomeLimit) {
     deduction += (state.dependentExemption ?? 0) * dependents;
     if (state.ageBlindExemption?.kind !== "credit") deduction += ageBlindAmount;
+    const lowIncome = state.ageBlindExemption?.age65LowIncomeExtra;
+    const lowIncomeLimit = requested === "married_filing_separately" ? lowIncome?.agiBelowSeparate : lowIncome?.agiBelow;
+    if (lowIncome && lowIncomeLimit !== undefined && incomeBeforeDeductions < lowIncomeLimit) {
+      deduction += lowIncome.amount * (input.age65Count ?? 0);
+    }
   }
   if (state.personalExemptionTiers) {
     const tier = state.personalExemptionTiers.find(({ maxIncome, inclusive }) =>
@@ -258,6 +263,11 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
       credit = Math.max(0, credit - steps * phaseout.reductionPerExemption * exemptions);
     }
     tax = Math.max(0, tax - credit);
+  }
+
+  const seniorCredit = state.ageBlindExemption?.age65CreditPerReturn;
+  if (seniorCredit && (input.age65Count ?? 0) > 0 && adjustedIncome < seniorCredit.adjustedIncomeBelow) {
+    tax = Math.max(0, tax - seniorCredit.amount);
   }
 
   const creditTiers = override?.incomeTieredCredit

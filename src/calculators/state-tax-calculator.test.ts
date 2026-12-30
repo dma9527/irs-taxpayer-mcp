@@ -369,7 +369,7 @@ describe("TY2026 state profiles", () => {
       expect(low?.tax).toBe(0);
       expect(low?.refundableCredits).toBe(180);
       // States without a modeled EIC report none.
-      expect(calculateStateTax({ stateCode: "PA", taxYear: 2026, incomeBeforeDeductions: 15000, federalEarnedIncomeCredit: 600 })?.refundableCredits).toBe(0);
+      expect(calculateStateTax({ stateCode: "IL", taxYear: 2026, incomeBeforeDeductions: 15000, federalEarnedIncomeCredit: 600 })?.refundableCredits).toBe(0);
     });
 
     it("adds state additions to NYAGI before the recapture and deductions", () => {
@@ -464,6 +464,36 @@ describe("TY2026 age 65, blindness, and dependent exemptions", () => {
     ["CA", "single", 100000, { dependents: 1, age65Count: 1 }, 4262],
   ] as const)("%s %s %i with %o owes %i", (stateCode, filingStatus, income, counts, expected) => {
     expect(tax(stateCode, filingStatus, income, counts)).toBe(expected);
+  });
+
+  it("adds the Pennsylvania WPTC: 10% of the federal earned income credit, refundable (DFO-02)", () => {
+    const result = calculateStateTax({ stateCode: "PA", taxYear: 2026, incomeBeforeDeductions: 15000, federalEarnedIncomeCredit: 600 });
+    expect(result?.tax).toBe(461);
+    expect(result?.refundableCredits).toBe(60);
+  });
+
+  it.each([
+    // OH 5747.055(F): $50 per return when 65 or older and income less exemptions is under $100,000.
+    // 61,000 - 2,150 = 58,850; 332 + 2.75% x 32,800 = 1,234, less 50.
+    ["OH", "single", 61000, { age65Count: 1 }, 1184],
+    // 120,000 - 1,900 = 118,100 is not under $100,000: no credit. 332 + 2.75% x 92,050.
+    ["OH", "single", 120000, { age65Count: 1 }, 2863],
+    // One credit per return even when both spouses are 65: 61,000 - 4,300 = 56,700; 332 + 2.75% x 30,650 = 1,174.88, less 50.
+    ["OH", "married_filing_jointly", 61000, { age65Count: 2 }, 1125],
+    // IN: $500 more for each person 65 or older when federal AGI is under $40,000. 30,000 - 1,000 - 1,000 - 500 at 2.95%.
+    ["IN", "single", 30000, { age65Count: 1 }, 811],
+    // Federal AGI of exactly $40,000 is not under the limit: 40,000 - 2,000 at 2.95%.
+    ["IN", "single", 40000, { age65Count: 1 }, 1121],
+  ] as const)("applies the %s senior rule: %s %i with %o owes %i", (stateCode, filingStatus, income, counts, expected) => {
+    expect(tax(stateCode, filingStatus, income, counts)).toBe(expected);
+  });
+
+  it("uses the $20,000 limit for Indiana married filing separately", () => {
+    const separate = (income: number) =>
+      calculateStateTax({ stateCode: "IN", taxYear: 2026, incomeBeforeDeductions: income, filingStatus: "married_filing_separately", age65Count: 1 })?.tax;
+    // 19,000 - 1,000 - 1,000 - 500 = 16,500 at 2.95%; at 25,000 only the $1,000 age exemption: 23,000 at 2.95%.
+    expect(separate(19000)).toBe(487);
+    expect(separate(25000)).toBe(679);
   });
 
   it("fails closed for Minnesota dependents above the unindexed exemption reduction threshold", () => {

@@ -75,6 +75,10 @@ export interface StateInfo {
     blind: number;
     source: string;
     kind?: "credit";
+    /** Extra exemption per person 65 or older when federal AGI is under the limit (Indiana). */
+    age65LowIncomeExtra?: { amount: number; agiBelow: number; agiBelowSeparate: number };
+    /** Nonrefundable credit per return when anyone is 65 or older and income less exemptions is under the limit (Ohio). */
+    age65CreditPerReturn?: { amount: number; adjustedIncomeBelow: number };
     unmodeledAgeRule?: string;
     unmodeledBlindRule?: string;
   };
@@ -577,9 +581,10 @@ export const STATE_TAX_CALCULATION_DATA: Record<
       2026,
       "Pennsylvania Department of Revenue, 3.07% flat rate (REV-414(I) 2026)",
       {
-        notes: "PA taxes eight income classes without federal adjustments; local earned income taxes and Tax Forgiveness are not modeled. Retirement distributions are treated as paid after retiring under the plan; early distributions return an error",
+        notes: "PA taxes eight income classes without federal adjustments; local earned income taxes and Tax Forgiveness are not modeled. The Working Pennsylvanians Tax Credit (10% of the federal EITC) is reported in refundableCredits when the federal credit is passed. Retirement distributions are treated as paid after retiring under the plan; early distributions return an error",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "excluded_unless_early", sources: ["https://pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf"] },
         isoExerciseSpreadTreatment: { treatment: "compensation_at_exercise", source: "https://pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/papersonalincometaxguide/documents/pitguide_grosscompensation.pdf" },
+        earnedIncomeCredit: { rate: 0.1, lessIncomeTieredCredit: false, source: "https://pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/dfo-02.pdf (Working Pennsylvanians Tax Credit)" },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
     ),
@@ -618,10 +623,10 @@ export const STATE_TAX_CALCULATION_DATA: Record<
           age65: 1000,
           blind: 1000,
           source: "https://www.in.gov/dor/files/ib26.pdf (Exemptions)",
-          unmodeledAgeRule: "the Indiana $500 additional exemption for age 65 or older with federal AGI under $40,000",
+          age65LowIncomeExtra: { amount: 500, agiBelow: 40000, agiBelowSeparate: 20000 },
         },
         unmodeledDependentRule: "the Indiana $1,500 exemption for certain dependent children",
-        notes: "County income taxes and Indiana deductions are not modeled. The $1,000 exemption for each dependent and for age 65 and blindness apply when the caller passes the counts; the $1,500 dependent child and $500 low-income age 65 exemptions are not modeled. Civil service annuity and military retirement deductions are not modeled",
+        notes: "County income taxes and Indiana deductions are not modeled. The $1,000 exemption for each dependent and for age 65 and blindness apply when the caller passes the counts; the $500 additional age 65 exemption applies below $40,000 federal AGI ($20,000 MFS); the $1,500 dependent child exemption is not modeled. Civil service annuity and military retirement deductions are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "taxed", sources: ["https://forms.in.gov/Download.aspx?id=16353", "https://www.in.gov/dor/files/ib26.pdf"] },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
@@ -674,9 +679,9 @@ export const STATE_TAX_CALCULATION_DATA: Record<
           age65: 0,
           blind: 0,
           source: "https://codes.ohio.gov/ohio-revised-code/section-5747.025 (taxpayer, spouse, and each dependent); no age or blind exemption",
-          unmodeledAgeRule: "the Ohio $50 senior citizen credit (ORC 5747.055(F))",
+          age65CreditPerReturn: { amount: 50, adjustedIncomeBelow: 100000 },
         },
-        notes: "Nonbusiness income only; the 3% business income rate and its deduction, the $20 exemption credit, the joint filing credit, and municipal and school district taxes are not modeled. The tier exemption applies to each dependent when the caller passes the count. The retirement income credit and deductible retirement income types are not modeled",
+        notes: "Nonbusiness income only; the 3% business income rate and its deduction, the $20 exemption credit, the joint filing credit, and municipal and school district taxes are not modeled. The tier exemption applies to each dependent, and the $50 senior citizen credit (ORC 5747.055(F)) to a return with anyone 65 or older and income less exemptions under $100,000, when the caller passes the counts. The retirement income credit and deductible retirement income types are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "taxed", sources: ["https://dam.assets.ohio.gov/image/upload/v1767098956/tax.ohio.gov/forms/ohio_individual/individual/2025/scheduleofadjustments.pdf", "https://tax.ohio.gov/help-center/faqs/income-retirement-income"] },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },

@@ -267,8 +267,8 @@ describe("buildTaxPlan state warnings for unmodeled personal facts", () => {
   });
 
   it("warns about a state earned income credit only where the profile does not model one", () => {
-    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 15000 }, stateCode: "PA" };
-    expect(buildTaxPlan(facts, OPTIONS).plan.warnings.join(" ")).toMatch(/Pennsylvania earned income credit, if any, is not included/);
+    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 15000 }, stateCode: "IL" };
+    expect(buildTaxPlan(facts, OPTIONS).plan.warnings.join(" ")).toMatch(/Illinois earned income credit, if any, is not included/);
     expect(buildTaxPlan({ ...facts, stateCode: "NY" }, OPTIONS).plan.warnings.join(" ")).not.toMatch(/earned income credit, if any/);
   });
 });
@@ -295,13 +295,18 @@ describe("buildTaxPlan state age and blindness exemptions", () => {
 
 describe("buildTaxPlan partial state age and dependent rules", () => {
   it.each([
-    ["IN", { age65OrOlder: true }, /\$500 additional exemption/],
     ["GA", { age65OrOlder: true }, /retirement income exclusion/],
-    ["OH", { age65OrOlder: true }, /\$50 senior citizen credit/],
     ["CA", { blind: true }, /blind exemption credit/],
     ["IN", { qualifyingChildrenForCtc: 1 }, /\$1,500 exemption for certain dependent children/],
   ] as const)("warns about the unmodeled %s rule for %o", (stateCode, family, pattern) => {
     const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 60000 }, family, stateCode };
     expect(buildTaxPlan(facts, OPTIONS).plan.warnings.join(" ")).toMatch(pattern);
+  });
+});
+
+describe("buildTaxPlan senior rules now modeled", () => {
+  it.each(["IN", "OH"])("does not warn about %s age 65 rules", (stateCode) => {
+    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 30000 }, family: { age65OrOlder: true }, stateCode };
+    expect(buildTaxPlan(facts, OPTIONS).plan.warnings.join(" ")).not.toMatch(/age 65|senior/i);
   });
 });

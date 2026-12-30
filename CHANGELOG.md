@@ -4,6 +4,12 @@ All notable changes to irs-taxpayer-mcp.
 
 ## [Unreleased]
 
+### Added
+
+- Pennsylvania Working Pennsylvanians Tax Credit: 10% of the federal EITC, refundable (PA-40 preparation guide DFO-02), reported in `refundableCredits` and subtracted from the plan's state balance.
+- Ohio $50 senior citizen credit per return (ORC 5747.055(F)) when anyone is 65 or older and income less exemptions is under $100,000.
+- Indiana $500 additional exemption for each person 65 or older with federal AGI under $40,000 ($20,000 married filing separately).
+
 ## [1.6.0] - 2026-12-30
 
 ### Changed

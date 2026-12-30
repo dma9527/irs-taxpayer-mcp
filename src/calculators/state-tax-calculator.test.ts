@@ -445,6 +445,33 @@ describe("TY2026 age 65, blindness, and dependent exemptions", () => {
     expect(tax(stateCode, filingStatus, income, counts)).toBe(expected);
   });
 
+  it.each([
+    // MN 2026 dependent exemption $5,300: 100,000 - 15,300 - 5,300 = 79,400; 1,782.09 + 6.8% x 46,090.
+    ["MN", "single", 100000, { dependents: 1 }, 4916],
+    // KS $2,320 per dependent (K.S.A. 79-32,121): 75,000 - 3,605 - 9,160 - 4,640 = 57,595; 1,196 + 5.58% x 34,595.
+    ["KS", "single", 75000, { dependents: 2 }, 3126],
+    // RI $5,250 dependency exemption (ADV 2025-22): 60,000 - 11,200 - 10,500 = 38,300 at 3.75%.
+    ["RI", "single", 60000, { dependents: 1 }, 1436],
+    // OH ORC 5747.025: the tier exemption ($2,150 at this income) for the taxpayer and each dependent.
+    ["OH", "single", 60000, { dependents: 1 }, 1147],
+    // NE $176 personal exemption credit for each exemption on line 4, dependents included: 3,846.46 - 352.
+    ["NE", "single", 100000, { dependents: 1 }, 3494],
+    // IN $1,000 per federal exemption and $1,000 for age 65: 60,000 - 1,000 - 2,000 - 1,000 = 56,000 at 2.95%.
+    ["IN", "single", 60000, { dependents: 2, age65Count: 1 }, 1652],
+    // GA 2026 Form 500 line 14: $5,000 per dependent. 60,000 - 15,000 - 5,000 = 40,000 at 4.99%.
+    ["GA", "single", 60000, { dependents: 1 }, 1996],
+    // CA 2026 credits: personal $158, dependent $491, senior $158 against Schedule X tax 5,068.86 on 94,100.
+    ["CA", "single", 100000, { dependents: 1, age65Count: 1 }, 4262],
+  ] as const)("%s %s %i with %o owes %i", (stateCode, filingStatus, income, counts, expected) => {
+    expect(tax(stateCode, filingStatus, income, counts)).toBe(expected);
+  });
+
+  it("fails closed for Minnesota dependents above the unindexed exemption reduction threshold", () => {
+    expect(() => tax("MN", "single", 200000, { dependents: 1 })).toThrow("Minnesota");
+    expect(tax("MN", "single", 194650, { dependents: 1 })).toBeGreaterThan(0);
+    expect(tax("MN", "single", 200000, {})).toBeGreaterThan(0);
+  });
+
   it("ignores age and blindness counts where the profile does not model them", () => {
     expect(tax("PA", "single", 60000, { age65Count: 1, blindCount: 1 })).toBe(tax("PA", "single", 60000, {}));
   });

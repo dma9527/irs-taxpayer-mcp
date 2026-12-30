@@ -292,3 +292,16 @@ describe("buildTaxPlan state age and blindness exemptions", () => {
     expect(buildTaxPlan(facts, OPTIONS).plan.results.stateTax).toBe(2363);
   });
 });
+
+describe("buildTaxPlan partial state age and dependent rules", () => {
+  it.each([
+    ["IN", { age65OrOlder: true }, /\$500 additional exemption/],
+    ["GA", { age65OrOlder: true }, /retirement income exclusion/],
+    ["OH", { age65OrOlder: true }, /\$50 senior citizen credit/],
+    ["CA", { blind: true }, /blind exemption credit/],
+    ["IN", { qualifyingChildrenForCtc: 1 }, /\$1,500 exemption for certain dependent children/],
+  ] as const)("warns about the unmodeled %s rule for %o", (stateCode, family, pattern) => {
+    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 60000 }, family, stateCode };
+    expect(buildTaxPlan(facts, OPTIONS).plan.warnings.join(" ")).toMatch(pattern);
+  });
+});

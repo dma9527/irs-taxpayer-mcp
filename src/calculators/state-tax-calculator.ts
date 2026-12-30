@@ -199,16 +199,23 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
   if (personalExemption !== undefined && incomeBeforeDeductions <= exemptionIncomeLimit) {
     deduction += personalExemption;
   }
+  const dependentLimit = override?.dependentExemptionIncomeLimit ?? pick(state.dependentExemptionIncomeLimit);
+  if (dependents > 0 && dependentLimit !== undefined && incomeBeforeDeductions > dependentLimit) {
+    throw new UnsupportedStateTaxCalculationError(
+      `${state.name} TY${input.taxYear} dependent exemption reduction above $${dependentLimit.toLocaleString("en-US")} is not modeled`,
+    );
+  }
+  const ageBlindAmount = state.ageBlindExemption
+    ? state.ageBlindExemption.age65 * (input.age65Count ?? 0) + state.ageBlindExemption.blind * (input.blindCount ?? 0)
+    : 0;
   if (incomeBeforeDeductions <= exemptionIncomeLimit) {
     deduction += (state.dependentExemption ?? 0) * dependents;
-    if (state.ageBlindExemption) {
-      deduction += state.ageBlindExemption.age65 * (input.age65Count ?? 0) + state.ageBlindExemption.blind * (input.blindCount ?? 0);
-    }
+    if (state.ageBlindExemption?.kind !== "credit") deduction += ageBlindAmount;
   }
   if (state.personalExemptionTiers) {
     const tier = state.personalExemptionTiers.find(({ maxIncome, inclusive }) =>
       inclusive ? stateIncome <= maxIncome : stateIncome < maxIncome);
-    deduction += (tier?.amountPerPerson ?? 0) * (status === "married" ? 2 : 1);
+    deduction += (tier?.amountPerPerson ?? 0) * ((status === "married" ? 2 : 1) + dependents);
   }
 
   const adjustedIncome = Math.max(0, stateIncome - deduction);
@@ -240,11 +247,13 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
   const personalCredit = override?.personalCredit ?? pick(state.personalCredit);
   if (personalCredit !== undefined) {
     const phaseout = state.personalCreditPhaseout;
-    let credit = personalCredit;
+    const creditAgeBlind = state.ageBlindExemption?.kind === "credit";
+    const ageBlindCredits = creditAgeBlind ? (input.age65Count ?? 0) * (state.ageBlindExemption?.age65 ? 1 : 0) : 0;
+    let credit = personalCredit + (state.dependentCredit ?? 0) * dependents + (creditAgeBlind ? ageBlindAmount : 0);
     if (phaseout) {
       const threshold = override?.personalCreditPhaseout?.agiThreshold ?? pick(phaseout.agiThreshold) ?? Infinity;
       const step = override?.personalCreditPhaseout?.step ?? phaseout.step;
-      const exemptions = status === "married" ? 2 : 1;
+      const exemptions = (status === "married" ? 2 : 1) + (state.dependentCredit ? dependents : 0) + ageBlindCredits;
       const steps = Math.ceil(Math.max(0, incomeBeforeDeductions - threshold) / step);
       credit = Math.max(0, credit - steps * phaseout.reductionPerExemption * exemptions);
     }

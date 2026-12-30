@@ -474,8 +474,21 @@ export function buildTaxPlan(
         warnings.push(
           `${stateName} age 65 and blindness exemptions or credits are not included, so the state estimate may be too high.`,
         );
-      } else if (age65 && ageBlind.unmodeledAgeRule) {
-        warnings.push(`${stateName} ${ageBlind.unmodeledAgeRule} is not included, so the state estimate may be too high.`);
+      } else {
+        if (age65 && ageBlind.unmodeledAgeRule) {
+          warnings.push(`${stateName} ${ageBlind.unmodeledAgeRule} is not included, so the state estimate may be too high.`);
+        }
+        if (blind && ageBlind.unmodeledBlindRule) {
+          warnings.push(`${stateName} ${ageBlind.unmodeledBlindRule} is not included, so the state estimate may be too high.`);
+        }
+      }
+    }
+    const dependentCount = (family?.qualifyingChildrenForCtc ?? 0) + (family?.otherDependentsForOdc ?? 0);
+    if (stateProfile && stateProfile.taxType !== "none" && dependentCount > 0) {
+      if (stateProfile.unmodeledDependentRule) {
+        warnings.push(`${stateName} ${stateProfile.unmodeledDependentRule} is not included, so the state estimate may be too high.`);
+      } else if (stateProfile.dependentExemption === undefined && stateProfile.dependentCredit === undefined && !stateProfile.incomeBase) {
+        warnings.push(`${stateName} dependent exemptions or credits, if any, are not included, so the state estimate may be too high.`);
       }
     }
     if (stateProfile && stateProfile.taxType !== "none" && !stateProfile.earnedIncomeCredit && earnedIncomeCredit > 0) {

@@ -65,10 +65,27 @@ export interface StateInfo {
   personalCreditPhaseout?: { agiThreshold: { single: number; married: number }; step: number; reductionPerExemption: number };
   /** Refundable state earned income credit: rate x federal EIC, less the income-tiered credit allowed when set. */
   earnedIncomeCredit?: { rate: number; lessIncomeTieredCredit: boolean; source: string };
-  /** Additional exemption for each person age 65 or older and for each blind person, inside any exemption income limit. */
-  ageBlindExemption?: { age65: number; blind: number; source: string; unmodeledAgeRule?: string };
+  /**
+   * Amount for each person age 65 or older and for each blind person: an exemption (default, inside any exemption
+   * income limit) or a credit (kind "credit", inside the personal credit phase-out). unmodeled* name rules the
+   * planner warns about.
+   */
+  ageBlindExemption?: {
+    age65: number;
+    blind: number;
+    source: string;
+    kind?: "credit";
+    unmodeledAgeRule?: string;
+    unmodeledBlindRule?: string;
+  };
   /** Exemption per dependent, applied when the caller passes a dependent count. */
   dependentExemption?: number;
+  /** Nonrefundable credit per dependent, inside the personal credit phase-out. */
+  dependentCredit?: number;
+  /** Dependents above this AGI are not modeled (an exemption reduction), so the calculation fails closed. */
+  dependentExemptionIncomeLimit?: { single: number; married: number };
+  /** A dependent rule the profile leaves out; the planner warns about it. */
+  unmodeledDependentRule?: string;
   /** The state has its own alternative minimum tax; an ISO exercise spread fails closed. Value names the form. */
   stateAlternativeMinimumTax?: string;
   /**
@@ -130,6 +147,7 @@ export interface FilingStatusOverride {
   incomeTieredCredit?: IncomeTier[];
   taxBenefitRecapture?: { flatRate: number; worksheets: RecaptureWorksheet[] };
   maxModeledIncome?: number;
+  dependentExemptionIncomeLimit?: number;
   /** Income at or below this is not modeled for the status, so the calculation fails closed. */
   minModeledIncome?: number;
 }
@@ -507,7 +525,15 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         personalCredit: { single: 158, married: 316 },
         // 2025 Form 540 AGI limitation amounts; indexing only raises them, so the 2026 credit is at least this.
         personalCreditPhaseout: { agiThreshold: { single: 252203, married: 504411 }, step: 2500, reductionPerExemption: 6 },
-        notes: "TY2026 FTB Schedules X, Y, and Z; 1% Mental Health Services Tax above $1,000,000; MFS uses Schedule X and $5,900; personal exemption credit $158 ($316 joint). The credit phase-out uses the 2025 AGI limitation amounts until the 2026 Form 540 instructions publish, which can overstate tax by about $6 per $2,500 of the threshold increase; dependent exemption credits ($491) are not modeled",
+        notes: "TY2026 FTB Schedules X, Y, and Z; 1% Mental Health Services Tax above $1,000,000; MFS uses Schedule X and $5,900; personal exemption credit $158 ($316 joint). The credit phase-out uses the 2025 AGI limitation amounts until the 2026 Form 540 instructions publish, which can overstate tax by about $6 per $2,500 of the threshold increase; dependent ($491) and senior ($158) exemption credits apply when the caller passes the counts and share the same phase-out; the blind exemption credit is not modeled",
+        dependentCredit: 491,
+        ageBlindExemption: {
+          kind: "credit",
+          age65: 158,
+          blind: 0,
+          source: "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html (personal and senior exemption credit, dependent exemption credit)",
+          unmodeledBlindRule: "the California blind exemption credit",
+        },
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "taxed", sources: ["https://www.ftb.ca.gov/file/personal/income-types/social-security.html", "https://www.ftb.ca.gov/forms/2025/2025-1005-publication.pdf"] },
         filingStatusOverrides: {
           head_of_household: { brackets: CA_2026_HEAD, standardDeduction: 11800, personalCreditPhaseout: { agiThreshold: 378310, step: 2500 } },
@@ -587,7 +613,15 @@ export const STATE_TAX_CALCULATION_DATA: Record<
       {
         topRate: 0.0295,
         personalExemption: { single: 1000, married: 2000 },
-        notes: "County income taxes, dependent exemptions, and Indiana deductions are not modeled. Civil service annuity and military retirement deductions are not modeled",
+        dependentExemption: 1000,
+        ageBlindExemption: {
+          age65: 1000,
+          blind: 1000,
+          source: "https://www.in.gov/dor/files/ib26.pdf (Exemptions)",
+          unmodeledAgeRule: "the Indiana $500 additional exemption for age 65 or older with federal AGI under $40,000",
+        },
+        unmodeledDependentRule: "the Indiana $1,500 exemption for certain dependent children",
+        notes: "County income taxes and Indiana deductions are not modeled. The $1,000 exemption for each dependent and for age 65 and blindness apply when the caller passes the counts; the $1,500 dependent child and $500 low-income age 65 exemptions are not modeled. Civil service annuity and military retirement deductions are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "taxed", sources: ["https://forms.in.gov/Download.aspx?id=16353", "https://www.in.gov/dor/files/ib26.pdf"] },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
@@ -611,7 +645,14 @@ export const STATE_TAX_CALCULATION_DATA: Record<
       {
         topRate: 0.0499,
         standardDeduction: { single: 15000, married: 30000 },
-        notes: "Dependent exemptions, the retirement income exclusion, and Georgia adjustments are not modeled",
+        dependentExemption: 5000,
+        ageBlindExemption: {
+          age65: 0,
+          blind: 0,
+          source: "https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download (line 14; no age or blind addition to the standard deduction)",
+          unmodeledAgeRule: "the Georgia retirement income exclusion for age 62 or older, which can include earned income",
+        },
+        notes: "The $5,000 dependent exemption (2026 Form 500 line 14) applies when the caller passes the count. The retirement income exclusion and Georgia adjustments are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", sources: ["https://www.audits2.ga.gov/wp-content/uploads/2023/11/Social-Security-Exclusion-Summary.pdf"] },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
@@ -629,7 +670,13 @@ export const STATE_TAX_CALCULATION_DATA: Record<
           { maxIncome: 80000, inclusive: true, amountPerPerson: 2150 },
           { maxIncome: 500000, inclusive: false, amountPerPerson: 1900 },
         ],
-        notes: "Nonbusiness income only; the 3% business income rate and its deduction, dependent exemptions, the $20 exemption credit, the joint filing credit, and municipal and school district taxes are not modeled. The retirement income credit and deductible retirement income types are not modeled",
+        ageBlindExemption: {
+          age65: 0,
+          blind: 0,
+          source: "https://codes.ohio.gov/ohio-revised-code/section-5747.025 (taxpayer, spouse, and each dependent); no age or blind exemption",
+          unmodeledAgeRule: "the Ohio $50 senior citizen credit (ORC 5747.055(F))",
+        },
+        notes: "Nonbusiness income only; the 3% business income rate and its deduction, the $20 exemption credit, the joint filing credit, and municipal and school district taxes are not modeled. The tier exemption applies to each dependent when the caller passes the count. The retirement income credit and deductible retirement income types are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "taxed", sources: ["https://dam.assets.ohio.gov/image/upload/v1767098956/tax.ohio.gov/forms/ohio_individual/individual/2025/scheduleofadjustments.pdf", "https://tax.ohio.gov/help-center/faqs/income-retirement-income"] },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
@@ -666,10 +713,13 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         marriedBrackets: MN_2026_JOINT,
         standardDeduction: { single: 15300, married: 30600 },
         maxModeledIncome: 220650,
-        notes: "Head of household and married filing separately use their own brackets; dependent exemptions, the Social Security subtraction, and Minnesota credits are not modeled. AGI above $220,650 ($110,325 MFS), the 2023 base of the indexed standard deduction reduction, is not modeled",
+        dependentExemption: 5300,
+        // Minn. Stat. 290.0121 subd. 4 base thresholds; indexing only raises them, so dependents above these fail closed.
+        dependentExemptionIncomeLimit: { single: 194650, married: 291950 },
+        notes: "Head of household and married filing separately use their own brackets; the $5,300 dependent exemption applies when the caller passes the count, and dependents above the exemption reduction threshold ($194,650 single, $291,950 joint, $243,300 HoH) return an error. The Social Security subtraction and Minnesota credits are not modeled. AGI above $220,650 ($110,325 MFS), the 2023 base of the indexed standard deduction reduction, is not modeled",
         filingStatusOverrides: {
-          head_of_household: { brackets: MN_2026_HEAD, standardDeduction: 23000 },
-          married_filing_separately: { brackets: MN_2026_SEPARATE, maxModeledIncome: 110325 },
+          head_of_household: { brackets: MN_2026_HEAD, standardDeduction: 23000, dependentExemptionIncomeLimit: 243300 },
+          married_filing_separately: { brackets: MN_2026_SEPARATE, maxModeledIncome: 110325, dependentExemptionIncomeLimit: 145975 },
         },
       },
     ),
@@ -684,7 +734,8 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         marriedBrackets: KS_JOINT,
         standardDeduction: { single: 3605, married: 8240 },
         personalExemption: { single: 9160, married: 18320 },
-        notes: "Head of household ($6,180) and married filing separately ($4,120) use their own standard deductions; the $2,320 dependent exemption, the Social Security subtraction, and Kansas credits are not modeled. Retirement benefits specifically exempt from Kansas tax (KPERS, federal civil service, military) are not modeled",
+        dependentExemption: 2320,
+        notes: "Head of household ($6,180) and married filing separately ($4,120) use their own standard deductions; the $2,320 dependent exemption applies when the caller passes the count. Kansas credits are not modeled. Retirement benefits specifically exempt from Kansas tax (KPERS, federal civil service, military) are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "taxed", sources: ["https://www.ksrevenue.gov/taxnotices/notice24-08.pdf", "https://ksrevenue.gov/pdf/schs25.pdf"] },
         filingStatusOverrides: { head_of_household: { standardDeduction: 6180 }, married_filing_separately: { standardDeduction: 4120 } },
       },
@@ -730,7 +781,8 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         standardDeduction: { single: 11200, married: 22400 },
         personalExemption: { single: 5250, married: 10500 },
         maxModeledIncome: 261000,
-        notes: "Head of household uses the $16,800 standard deduction; dependent exemptions are not modeled; income above $261,000 starts the standard deduction and exemption phase-out and is not modeled",
+        dependentExemption: 5250,
+        notes: "Head of household uses the $16,800 standard deduction; the $5,250 dependency exemption applies when the caller passes the count; income above $261,000 starts the standard deduction and exemption phase-out and is not modeled",
         filingStatusOverrides: { head_of_household: { standardDeduction: 16800 }, married_filing_separately: {} },
       },
     ),
@@ -745,7 +797,8 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         marriedBrackets: NE_2026_JOINT,
         standardDeduction: { single: 8850, married: 17700 },
         personalCredit: { single: 176, married: 352 },
-        notes: "Head of household uses its own brackets and the $12,950 standard deduction (draft 2026 Form 1040N); dependent credits and Nebraska adjustments such as the Social Security exemption are not modeled. The military retirement subtraction is not modeled",
+        dependentCredit: 176,
+        notes: "Head of household uses its own brackets and the $12,950 standard deduction (draft 2026 Form 1040N); the $176 credit applies to each dependent on line 4c when the caller passes the count; Nebraska adjustments such as the Social Security exemption are not modeled. The military retirement subtraction is not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "taxed", sources: ["https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_1040N_Schs.pdf"] },
         filingStatusOverrides: { head_of_household: { brackets: NE_2026_HEAD, standardDeduction: 12950 }, married_filing_separately: {} },
       },

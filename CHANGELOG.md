@@ -4,6 +4,8 @@ All notable changes to irs-taxpayer-mcp.
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-31
+
 ### Added
 
 - Pennsylvania Working Pennsylvanians Tax Credit: 10% of the federal EITC, refundable (PA-40 preparation guide DFO-02), reported in `refundableCredits` and subtracted from the plan's state balance.

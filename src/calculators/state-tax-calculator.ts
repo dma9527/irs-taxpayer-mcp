@@ -77,6 +77,20 @@ export interface StateTaxResult {
 }
 
 export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
+  const withAgeDeduction = computeStateTax(input, true);
+  const profile = getStateCalculationInfo(input.stateCode, input.taxYear);
+  if (!withAgeDeduction || !profile?.ageDeduction?.excludesEarnedIncomeCredit
+    || (input.age65Count ?? 0) === 0 || (input.federalEarnedIncomeCredit ?? 0) <= 0) {
+    return withAgeDeduction;
+  }
+  // The age deduction and the earned income credit are exclusive; keep the lower net result.
+  const withoutAgeDeduction = computeStateTax(input, false);
+  if (!withoutAgeDeduction) return withAgeDeduction;
+  const net = (result: StateTaxResult) => result.tax - result.refundableCredits;
+  return net(withoutAgeDeduction) < net(withAgeDeduction) ? withoutAgeDeduction : withAgeDeduction;
+}
+
+function computeStateTax(input: StateTaxInput, applyAgeDeduction: boolean): StateTaxResult | null {
   const stateReference = getStateInfo(input.stateCode);
   if (!stateReference) return null;
 
@@ -199,6 +213,19 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
   if (personalExemption !== undefined && incomeBeforeDeductions <= exemptionIncomeLimit) {
     deduction += personalExemption;
   }
+  let ageDeductionClaimed = 0;
+  const ageDeduction = state.ageDeduction;
+  if (applyAgeDeduction && ageDeduction && (input.age65Count ?? 0) > 0) {
+    if (requested === "married_filing_separately") {
+      throw new UnsupportedStateTaxCalculationError(
+        `${state.name} TY${input.taxYear} age deduction on a separate return uses both spouses' income and is not modeled`,
+      );
+    }
+    const adjustedAgi = incomeBeforeDeductions - (input.incomeComposition?.taxableSocialSecurityBenefits ?? 0);
+    const limit = status === "married" ? ageDeduction.incomeLimit.married : ageDeduction.incomeLimit.single;
+    ageDeductionClaimed = Math.max(0, ageDeduction.amountPerPerson * (input.age65Count ?? 0) - Math.max(0, adjustedAgi - limit));
+    deduction += ageDeductionClaimed;
+  }
   const dependentLimit = override?.dependentExemptionIncomeLimit ?? pick(state.dependentExemptionIncomeLimit);
   if (dependents > 0 && dependentLimit !== undefined && incomeBeforeDeductions > dependentLimit) {
     throw new UnsupportedStateTaxCalculationError(
@@ -294,7 +321,8 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
   }
 
   let refundableCredits = 0;
-  if (state.earnedIncomeCredit && (input.federalEarnedIncomeCredit ?? 0) > 0) {
+  if (state.earnedIncomeCredit && (input.federalEarnedIncomeCredit ?? 0) > 0
+    && !(ageDeductionClaimed > 0 && state.ageDeduction?.excludesEarnedIncomeCredit)) {
     const { rate, lessIncomeTieredCredit } = state.earnedIncomeCredit;
     refundableCredits = Math.max(0, (input.federalEarnedIncomeCredit ?? 0) * rate - (lessIncomeTieredCredit ? tieredCreditAllowed : 0));
   }

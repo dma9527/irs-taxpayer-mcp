@@ -14250,10 +14250,11 @@
     "income": 240000
    },
    "expected": {
-    "unsupported": true
+    "tax": 16438,
+    "adjustedIncome": 224700
    },
    "worksheet": [
-    "Fails closed: standard deduction reduction not modeled"
+    "MN standard deduction 15300; single brackets on 224700"
    ]
   },
   {
@@ -14502,10 +14503,11 @@
     "income": 240000
    },
    "expected": {
-    "unsupported": true
+    "tax": 13700,
+    "adjustedIncome": 209400
    },
    "worksheet": [
-    "Fails closed: standard deduction reduction not modeled"
+    "MN standard deduction 30600; married_filing_jointly brackets on 209400"
    ]
   },
   {
@@ -15005,10 +15007,11 @@
     "income": 240000
    },
    "expected": {
-    "unsupported": true
+    "tax": 14709,
+    "adjustedIncome": 217000
    },
    "worksheet": [
-    "Fails closed: standard deduction reduction not modeled"
+    "MN standard deduction 23000; head_of_household brackets on 217000"
    ]
   },
   {

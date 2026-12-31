@@ -224,7 +224,8 @@ def work(state, status, income, agi=None):
         lines.append(f"VA standard deduction plus $930 exemptions = {deduction}; 58.1-320 on {taxable}")
         return schedule_tax(taxable, VA), taxable, lines
     if state == "MN":
-        if income > (110325 if status == M else 220650):
+        # MN DOR Tax Year 2026 Inflation-Adjusted Amounts: 290.0123 subd. 5 first threshold $244,400 ($122,200 MFS).
+        if income > (122200 if status == M else 244400):
             raise LookupError("standard deduction reduction not modeled")
         deduction = by_status(status, 15300, 30600, head=23000)
         taxable = max(0, income - deduction)

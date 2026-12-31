@@ -270,7 +270,7 @@ describe("TY2026 state profiles", () => {
 
   it("fails closed for Minnesota AGI above the standard deduction reduction threshold", () => {
     expect(() =>
-      calculateStateTax({ stateCode: "MN", taxYear: 2026, incomeBeforeDeductions: 220651, filingStatus: "married" }),
+      calculateStateTax({ stateCode: "MN", taxYear: 2026, incomeBeforeDeductions: 244401, filingStatus: "married" }),
     ).toThrow("Minnesota");
   });
 
@@ -432,7 +432,8 @@ describe("TY2026 age 65, blindness, and dependent exemptions", () => {
     // Joint 100,000 - 2,000 - 2,000 blind - 3,000 dependents = 93,000 on Table B.
     ["NJ", "married_filing_jointly", 100000, { blindCount: 2, dependents: 2 }, 2363],
     // VA 58.1-322.03: $930 per federal exemption (dependents included) and $800 for each 65 or blind exemption.
-    ["VA", "single", 60000, { age65Count: 1 }, 2590],
+    // Age deduction 12,000 less (60,000 - 50,000) = 2,000 (58.1-322.03(5)): 60,000 - 8,750 - 930 - 800 - 2,000 = 47,520.
+    ["VA", "single", 60000, { age65Count: 1 }, 2475],
     ["VA", "married_filing_jointly", 100000, { age65Count: 1, dependents: 2 }, 4226],
     // MA c.62 s.3: $2,200 blind, $700 age 65, $1,000 per dependent.
     ["MA", "single", 60000, { blindCount: 1 }, 2670],
@@ -535,10 +536,56 @@ describe("TY2026 age 65, blindness, and dependent exemptions", () => {
     expect(calculateStateTax({ stateCode: "KS", taxYear: 2026, incomeBeforeDeductions: income, filingStatus, ...counts })?.tax).toBe(expected);
   });
 
-  it("fails closed for Minnesota dependents above the unindexed exemption reduction threshold", () => {
-    expect(() => tax("MN", "single", 200000, { dependents: 1 })).toThrow("Minnesota");
-    expect(tax("MN", "single", 194650, { dependents: 1 })).toBeGreaterThan(0);
-    expect(tax("MN", "single", 200000, {})).toBeGreaterThan(0);
+  it.each([
+    // MN 2026 inflation-adjusted amounts: $2,000 per box single and HoH, $1,600 married. 100,000 - 17,300 = 82,700.
+    ["MN", "single", 100000, { age65Count: 1 }, 5141],
+    // 150,000 - 30,600 - 3,200 = 116,200; 5.35% x 48,700 + 6.8% x 67,500.
+    ["MN", "married_filing_jointly", 150000, { age65Count: 2 }, 7195],
+    // 2026 standard deduction reduction threshold is $244,400, so 230,000 is modeled: 214,700 taxable.
+    ["MN", "single", 230000, {}, 15453],
+    // NE 2026 booklet chart: $2,050 per box single and HoH, $1,700 married. 100,000 - 10,900 = 89,100, less the $176 credit.
+    ["NE", "single", 100000, { age65Count: 1 }, 3577],
+    ["NE", "married_filing_jointly", 150000, { age65Count: 1, blindCount: 1 }, 4911],
+    // MI 2026 Form 446: $5,900 for each personal and dependency exemption. 60,000 - 17,700 at 4.25%.
+    ["MI", "single", 60000, { dependents: 2 }, 1798],
+    // VA AFAGI under $50,000: full $12,000. 40,000 - 8,750 - 930 - 800 - 12,000 = 17,520.
+    ["VA", "single", 40000, { age65Count: 1 }, 750],
+    // Both spouses 65 with combined AFAGI under $75,000: $24,000. 70,000 - 17,500 - 1,860 - 1,600 - 24,000 = 25,040.
+    ["VA", "married_filing_jointly", 70000, { age65Count: 2 }, 1182],
+  ] as const)("%s %s %i with %o owes %i (2026 age and dependent rules)", (stateCode, filingStatus, income, counts, expected) => {
+    expect(tax(stateCode, filingStatus, income, counts)).toBe(expected);
+  });
+
+  it("applies the NE head of household age amount", () => {
+    // 100,000 - 15,000 = 85,000 on the HoH schedule, less $176.
+    expect(calculateStateTax({ stateCode: "NE", taxYear: 2026, incomeBeforeDeductions: 100000, filingStatus: "head_of_household", age65Count: 1 })?.tax).toBe(3199);
+  });
+
+  it("measures the Virginia age deduction on AGI less taxable Social Security", () => {
+    // AFAGI 60,000 - 20,000 = 40,000: full $12,000. State income 40,000 after the Social Security subtraction.
+    const result = calculateStateTax({
+      stateCode: "VA", taxYear: 2026, incomeBeforeDeductions: 60000, filingStatus: "single", age65Count: 1,
+      incomeComposition: { taxableSocialSecurityBenefits: 20000 },
+    });
+    expect(result?.tax).toBe(750);
+  });
+
+  it("chooses the better of the Virginia age deduction and the earned income credit", () => {
+    // Age deduction: tax 0 and no credit. Without it: tax 106 and a $120 refundable credit, net -14, which is better.
+    const result = calculateStateTax({ stateCode: "VA", taxYear: 2026, incomeBeforeDeductions: 15000, filingStatus: "single", age65Count: 1, federalEarnedIncomeCredit: 600 });
+    expect(result?.tax).toBe(106);
+    expect(result?.refundableCredits).toBe(120);
+  });
+
+  it("fails closed for the Virginia age deduction on separate returns, which uses both spouses' income", () => {
+    expect(() =>
+      calculateStateTax({ stateCode: "VA", taxYear: 2026, incomeBeforeDeductions: 40000, filingStatus: "married_filing_separately", age65Count: 1 }),
+    ).toThrow("Virginia");
+  });
+
+  it("keeps the Minnesota limit at the 2026 standard deduction reduction threshold", () => {
+    expect(() => tax("MN", "married_filing_jointly", 244401, {})).toThrow("Minnesota");
+    expect(tax("MN", "married_filing_jointly", 244400, { dependents: 1 })).toBeGreaterThan(0);
   });
 
   it("ignores age and blindness counts where the profile does not model them", () => {
@@ -597,8 +644,8 @@ describe("TY2026 head of household and married filing separately", () => {
   });
 
   it("halves the Minnesota modeled income limit for married filing separately", () => {
-    expect(tax("MN", "married_filing_separately", 110325)).toBeGreaterThan(0);
-    expect(() => tax("MN", "married_filing_separately", 110326)).toThrow("Minnesota");
+    expect(tax("MN", "married_filing_separately", 122200)).toBeGreaterThan(0);
+    expect(() => tax("MN", "married_filing_separately", 122201)).toThrow("Minnesota");
   });
 
   it.each(["GA", "IL", "IN", "KY", "MI", "OH", "PA", "VA"])("applies single amounts to %s head of household and separate filers", (stateCode) => {

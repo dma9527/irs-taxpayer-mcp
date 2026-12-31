@@ -11,10 +11,14 @@ All notable changes to irs-taxpayer-mcp.
 - Indiana $500 additional exemption for each person 65 or older with federal AGI under $40,000 ($20,000 married filing separately).
 - Refundable earned income credits for TY2026 New Jersey (40%, 2026 NJ-1040 line 58), Virginia (20% for taxable years 2025 and 2026, 760 Schedule ADJ), and Illinois (20%, 35 ILCS 5/212 for taxable years from 2023; HB4680's 30% for 2026 was not enacted).
 - Kansas 65 or blind standard deduction increase ($850 per box single and head of household, $700 married; 2026 booklet worksheet).
+- Minnesota aged or blind standard deduction ($2,000 per box single and HoH, $1,600 married) and Nebraska ($2,050 single and HoH, $1,700 married; 2026 booklet chart).
+- Michigan $5,900 exemption for each dependent (2026 Form 446).
+- Virginia age deduction: $12,000 per person 65 or older, reduced by AGI less taxable Social Security above $50,000 ($75,000 married). It excludes the earned income credits, so the calculation keeps whichever gives the lower net result; married filing separately with age 65 returns an error.
 
 ### Fixed
 
 - Kansas head of household returns were missing the additional $2,320 exemption (2026 booklet, HB 2231). A $100,000 HoH return now owes $4,507 instead of $4,637.
+- Minnesota failed closed above $220,650 AGI (the 2023 base) instead of the 2026 standard deduction reduction threshold of $244,400 ($122,200 MFS), and dependents failed closed above the 2019 base exemption thresholds instead of the 2026 amounts ($244,500 single, $366,700 joint), both from the MN DOR Tax Year 2026 Inflation-Adjusted Amounts.
 - New Jersey charged tax below its filing threshold. Income of $10,000 or less ($20,000 joint and head of household) now owes no tax, as the Division of Taxation states.
 
 ### Changed

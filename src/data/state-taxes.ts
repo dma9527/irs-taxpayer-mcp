@@ -90,6 +90,11 @@ export interface StateInfo {
   dependentCredit?: number;
   /** Dependents above this AGI are not modeled (an exemption reduction), so the calculation fails closed. */
   dependentExemptionIncomeLimit?: { single: number; married: number };
+  /**
+   * Deduction for each person 65 or older, reduced $1 for each $1 of AGI less taxable Social Security above the
+   * limit (Virginia). Separate returns fail closed because the limit uses both spouses' income.
+   */
+  ageDeduction?: { amountPerPerson: number; incomeLimit: { single: number; married: number }; excludesEarnedIncomeCredit: boolean; source: string };
   /** No tax when state income is at or below this amount (New Jersey filing threshold). */
   noTaxAtOrBelowIncome?: { single: number; married: number };
   /** A dependent rule the profile leaves out; the planner warns about it. */
@@ -613,7 +618,15 @@ export const STATE_TAX_CALCULATION_DATA: Record<
       "Michigan Treasury notice of April 15, 2026 (4.25% under MCL 206.51) and 2026 Form 446 personal exemption ($5,900)",
       {
         personalExemption: { single: 5900, married: 11800 },
-        notes: "Dependent, special, and senior exemptions, retirement subtractions, and city income taxes are not modeled. Confirm the exemption against the 2026 MI-1040 instructions",
+        dependentExemption: 5900,
+        ageBlindExemption: {
+          age65: 0,
+          blind: 0,
+          source: "https://michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf (personal and dependency exemptions)",
+          unmodeledAgeRule: "the Michigan senior subtractions and deductions",
+          unmodeledBlindRule: "the Michigan special exemption for blind and disabled filers (2026 amount not yet published by Treasury)",
+        },
+        notes: "The $5,900 exemption applies to each dependent when the caller passes the count. Special exemptions, senior subtractions, retirement subtractions, and city income taxes are not modeled. Confirm the exemption against the 2026 MI-1040 instructions",
         federalIncomeTreatment: { socialSecurity: "excluded", sources: ["https://www.michigan.gov/treasury/reference/taxpayer-notices/2025/11/17/social-security-taxation-changes-in-public-act-24-of-2025"] },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
@@ -706,11 +719,16 @@ export const STATE_TAX_CALCULATION_DATA: Record<
           age65: 800,
           blind: 800,
           source: "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/ (subdivision 2)",
-          unmodeledAgeRule: "the Virginia age deduction (up to $12,000)",
+        },
+        ageDeduction: {
+          amountPerPerson: 12000,
+          incomeLimit: { single: 50000, married: 75000 },
+          excludesEarnedIncomeCredit: true,
+          source: "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.03/ (subdivision 5); 760 instructions: an age deduction excludes the earned income credits",
         },
         dependentExemption: 930,
         earnedIncomeCredit: { rate: 0.2, lessIncomeTieredCredit: false, source: "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf (refundable 20% for taxable years 2025 and 2026, Schedule ADJ line 16b)" },
-        notes: "Virginia subtractions, the age deduction (up to $12,000), and the nonrefundable low-income credit option are not modeled; the refundable 20% earned income credit is used, which never exceeds the better option. The $930 dependent exemption and the $800 age 65 and blind exemptions apply when the caller passes the counts",
+        notes: "Virginia subtractions and the nonrefundable low-income credit option are not modeled; the refundable 20% earned income credit is used. The $12,000 age deduction is reduced by AGI less taxable Social Security above $50,000 ($75,000 married, combined) and is compared with the earned income credit, which it excludes; people born on or before January 1, 1939 get it without the income test, which is not modeled (their tax is overstated). Married filing separately with age 65 returns an error. The $930 dependent exemption and the $800 age 65 and blind exemptions apply when the caller passes the counts",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "taxed", sources: ["https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.02/", "https://tax.virginia.gov/news/virginia-taxes-and-your-retirement"] },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
@@ -718,21 +736,22 @@ export const STATE_TAX_CALCULATION_DATA: Record<
     MN: createCalculationProfile(
       "MN",
       2026,
-      "Minnesota DOR press release of December 16, 2025: 2026 brackets and standard deduction ($15,300 / $30,600); Minn. Stat. 290.0123 subd. 5 reduction",
+      "Minnesota DOR press release of December 16, 2025: 2026 brackets and standard deduction ($15,300 / $30,600); Minn. Stat. 290.0123 subd. 5 reduction; MN DOR Tax Year 2026 Inflation-Adjusted Amounts",
       {
         taxType: "graduated",
         topRate: 0.0985,
         brackets: MN_2026_SINGLE,
         marriedBrackets: MN_2026_JOINT,
         standardDeduction: { single: 15300, married: 30600 },
-        maxModeledIncome: 220650,
+        // MN DOR Tax Year 2026 Inflation-Adjusted Amounts: 290.0123 subd. 5 threshold, 290.0121 subd. 2, 290.0123 subd. 1.
+        maxModeledIncome: 244400,
         dependentExemption: 5300,
-        // Minn. Stat. 290.0121 subd. 4 base thresholds; indexing only raises them, so dependents above these fail closed.
-        dependentExemptionIncomeLimit: { single: 194650, married: 291950 },
-        notes: "Head of household and married filing separately use their own brackets; the $5,300 dependent exemption applies when the caller passes the count, and dependents above the exemption reduction threshold ($194,650 single, $291,950 joint, $243,300 HoH) return an error. The Social Security subtraction and Minnesota credits are not modeled. AGI above $220,650 ($110,325 MFS), the 2023 base of the indexed standard deduction reduction, is not modeled",
+        dependentExemptionIncomeLimit: { single: 244500, married: 366700 },
+        ageBlindExemption: { age65: 2000, blind: 2000, married: { age65: 1600, blind: 1600 }, source: "https://revenue.mn.gov/sites/default/files/2025-12/inflation-adjusted-amounts-2026.pdf (additional standard deduction for aged or blind)" },
+        notes: "Head of household and married filing separately use their own brackets; the $5,300 dependent exemption and the aged or blind standard deduction ($2,000 per box single and HoH, $1,600 married) apply when the caller passes the counts. The Social Security subtraction and Minnesota credits are not modeled. AGI above the 2026 standard deduction reduction threshold ($244,400; $122,200 MFS) and dependents above the 2026 exemption reduction threshold ($244,500 single, $366,700 joint, $305,600 HoH, $183,350 MFS) return an error",
         filingStatusOverrides: {
-          head_of_household: { brackets: MN_2026_HEAD, standardDeduction: 23000, dependentExemptionIncomeLimit: 243300 },
-          married_filing_separately: { brackets: MN_2026_SEPARATE, maxModeledIncome: 110325, dependentExemptionIncomeLimit: 145975 },
+          head_of_household: { brackets: MN_2026_HEAD, standardDeduction: 23000, dependentExemptionIncomeLimit: 305600 },
+          married_filing_separately: { brackets: MN_2026_SEPARATE, maxModeledIncome: 122200, dependentExemptionIncomeLimit: 183350, ageBlindPerPerson: 1600 },
         },
       },
     ),
@@ -820,9 +839,10 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         standardDeduction: { single: 8850, married: 17700 },
         personalCredit: { single: 176, married: 352 },
         dependentCredit: 176,
-        notes: "Head of household uses its own brackets and the $12,950 standard deduction (draft 2026 Form 1040N); the $176 credit applies to each dependent on line 4c when the caller passes the count; Nebraska adjustments such as the Social Security exemption are not modeled. The military retirement subtraction is not modeled",
+        ageBlindExemption: { age65: 2050, blind: 2050, married: { age65: 1700, blind: 1700 }, source: "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf (2026 standard deduction chart, line 6)" },
+        notes: "Head of household uses its own brackets and the $12,950 standard deduction (2026 Form 1040N and booklet); the 65 or blind chart adds $2,050 per box for single and HoH and $1,700 married; the $176 credit applies to each dependent on line 4c when the caller passes the count; Nebraska adjustments such as the Social Security exemption are not modeled. The military retirement subtraction is not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "taxed", sources: ["https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_1040N_Schs.pdf"] },
-        filingStatusOverrides: { head_of_household: { brackets: NE_2026_HEAD, standardDeduction: 12950 }, married_filing_separately: {} },
+        filingStatusOverrides: { head_of_household: { brackets: NE_2026_HEAD, standardDeduction: 12950 }, married_filing_separately: { ageBlindPerPerson: 1700 } },
       },
     ),
     NJ: createCalculationProfile(

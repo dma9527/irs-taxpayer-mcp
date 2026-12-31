@@ -205,9 +205,14 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
       `${state.name} TY${input.taxYear} dependent exemption reduction above $${dependentLimit.toLocaleString("en-US")} is not modeled`,
     );
   }
-  const ageBlindAmount = state.ageBlindExemption
-    ? state.ageBlindExemption.age65 * (input.age65Count ?? 0) + state.ageBlindExemption.blind * (input.blindCount ?? 0)
-    : 0;
+  const ageBlindRates = state.ageBlindExemption && (status === "married" && state.ageBlindExemption.married
+    ? state.ageBlindExemption.married
+    : state.ageBlindExemption);
+  const ageBlindAmount = override?.ageBlindPerPerson !== undefined
+    ? override.ageBlindPerPerson * ((input.age65Count ?? 0) + (input.blindCount ?? 0))
+    : ageBlindRates
+      ? ageBlindRates.age65 * (input.age65Count ?? 0) + ageBlindRates.blind * (input.blindCount ?? 0)
+      : 0;
   if (incomeBeforeDeductions <= exemptionIncomeLimit) {
     deduction += (state.dependentExemption ?? 0) * dependents;
     if (state.ageBlindExemption?.kind !== "credit") deduction += ageBlindAmount;
@@ -263,6 +268,11 @@ export function calculateStateTax(input: StateTaxInput): StateTaxResult | null {
       credit = Math.max(0, credit - steps * phaseout.reductionPerExemption * exemptions);
     }
     tax = Math.max(0, tax - credit);
+  }
+
+  const noTaxLimit = override?.noTaxAtOrBelowIncome ?? pick(state.noTaxAtOrBelowIncome);
+  if (noTaxLimit !== undefined && stateIncome <= noTaxLimit) {
+    tax = 0;
   }
 
   const seniorCredit = state.ageBlindExemption?.age65CreditPerReturn;

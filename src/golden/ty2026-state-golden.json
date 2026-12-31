@@ -10592,7 +10592,7 @@
     "adjustedIncome": 0
    },
    "worksheet": [
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 0"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 0"
    ]
   },
   {
@@ -10607,7 +10607,7 @@
     "adjustedIncome": 0
    },
    "worksheet": [
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 0"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 0"
    ]
   },
   {
@@ -10622,7 +10622,7 @@
     "adjustedIncome": 0
    },
    "worksheet": [
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 0"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 0"
    ]
   },
   {
@@ -10633,11 +10633,11 @@
     "income": 30000
    },
    "expected": {
-    "tax": 762,
-    "adjustedIncome": 14660
+    "tax": 642,
+    "adjustedIncome": 12340
    },
    "worksheet": [
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 14660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 12340"
    ]
   },
   {
@@ -10654,7 +10654,7 @@
    },
    "worksheet": [
     "Subtract taxable Social Security 20000",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 0"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 0"
    ]
   },
   {
@@ -10665,11 +10665,11 @@
     "income": 45000
    },
    "expected": {
-    "tax": 1568,
-    "adjustedIncome": 29660
+    "tax": 1438,
+    "adjustedIncome": 27340
    },
    "worksheet": [
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 29660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 27340"
    ]
   },
   {
@@ -10681,12 +10681,12 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "tax": 502,
-    "adjustedIncome": 9660
+    "tax": 382,
+    "adjustedIncome": 7340
    },
    "worksheet": [
     "Subtract taxable Social Security 20000",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 9660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 7340"
    ]
   },
   {
@@ -10697,11 +10697,11 @@
     "income": 85000
    },
    "expected": {
-    "tax": 3800,
-    "adjustedIncome": 69660
+    "tax": 3670,
+    "adjustedIncome": 67340
    },
    "worksheet": [
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 69660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 67340"
    ]
   },
   {
@@ -10713,12 +10713,12 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "tax": 2684,
-    "adjustedIncome": 49660
+    "tax": 2554,
+    "adjustedIncome": 47340
    },
    "worksheet": [
     "Subtract taxable Social Security 20000",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 49660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 47340"
    ]
   },
   {
@@ -10729,11 +10729,11 @@
     "income": 150000
    },
    "expected": {
-    "tax": 7427,
-    "adjustedIncome": 134660
+    "tax": 7297,
+    "adjustedIncome": 132340
    },
    "worksheet": [
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 134660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 132340"
    ]
   },
   {
@@ -10745,12 +10745,12 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "tax": 6311,
-    "adjustedIncome": 114660
+    "tax": 6181,
+    "adjustedIncome": 112340
    },
    "worksheet": [
     "Subtract taxable Social Security 20000",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 114660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 112340"
    ]
   },
   {
@@ -10761,11 +10761,11 @@
     "income": 240000
    },
    "expected": {
-    "tax": 12449,
-    "adjustedIncome": 224660
+    "tax": 12319,
+    "adjustedIncome": 222340
    },
    "worksheet": [
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 224660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 222340"
    ]
   },
   {
@@ -10777,12 +10777,12 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "tax": 11333,
-    "adjustedIncome": 204660
+    "tax": 11203,
+    "adjustedIncome": 202340
    },
    "worksheet": [
     "Subtract taxable Social Security 20000",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 204660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 202340"
    ]
   },
   {
@@ -10793,11 +10793,11 @@
     "income": 600000
    },
    "expected": {
-    "tax": 32537,
-    "adjustedIncome": 584660
+    "tax": 32407,
+    "adjustedIncome": 582340
    },
    "worksheet": [
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 584660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 582340"
    ]
   },
   {
@@ -10809,12 +10809,12 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "tax": 31421,
-    "adjustedIncome": 564660
+    "tax": 31291,
+    "adjustedIncome": 562340
    },
    "worksheet": [
     "Subtract taxable Social Security 20000",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 564660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 562340"
    ]
   },
   {
@@ -10825,11 +10825,11 @@
     "income": 1500000
    },
    "expected": {
-    "tax": 82757,
-    "adjustedIncome": 1484660
+    "tax": 82627,
+    "adjustedIncome": 1482340
    },
    "worksheet": [
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 1484660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 1482340"
    ]
   },
   {
@@ -10841,12 +10841,12 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "tax": 81641,
-    "adjustedIncome": 1464660
+    "tax": 81511,
+    "adjustedIncome": 1462340
    },
    "worksheet": [
     "Subtract taxable Social Security 20000",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 1464660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 1462340"
    ]
   },
   {
@@ -19412,7 +19412,7 @@
     "adjustedIncome": 0
    },
    "worksheet": [
-    "NJ exemption 1000; Table A on 0"
+    "NJ income 0 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -19423,11 +19423,11 @@
     "income": 9000
    },
    "expected": {
-    "tax": 112,
+    "tax": 0,
     "adjustedIncome": 8000
    },
    "worksheet": [
-    "NJ exemption 1000; Table A on 8000"
+    "NJ income 9000 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -19469,12 +19469,12 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "tax": 126,
+    "tax": 0,
     "adjustedIncome": 9000
    },
    "worksheet": [
     "Subtract taxable Social Security 20000",
-    "NJ exemption 1000; Table A on 9000"
+    "NJ income 10000 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -19681,7 +19681,7 @@
     "adjustedIncome": 0
    },
    "worksheet": [
-    "NJ exemption 2000; Table B on 0"
+    "NJ income 0 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -19692,11 +19692,11 @@
     "income": 9000
    },
    "expected": {
-    "tax": 98,
+    "tax": 0,
     "adjustedIncome": 7000
    },
    "worksheet": [
-    "NJ exemption 2000; Table B on 7000"
+    "NJ income 9000 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -19707,11 +19707,11 @@
     "income": 15000
    },
    "expected": {
-    "tax": 182,
+    "tax": 0,
     "adjustedIncome": 13000
    },
    "worksheet": [
-    "NJ exemption 2000; Table B on 13000"
+    "NJ income 15000 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -19738,12 +19738,12 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "tax": 112,
+    "tax": 0,
     "adjustedIncome": 8000
    },
    "worksheet": [
     "Subtract taxable Social Security 20000",
-    "NJ exemption 2000; Table B on 8000"
+    "NJ income 10000 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -19950,7 +19950,7 @@
     "adjustedIncome": 0
    },
    "worksheet": [
-    "NJ exemption 1000; Table A on 0"
+    "NJ income 0 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -19961,11 +19961,11 @@
     "income": 9000
    },
    "expected": {
-    "tax": 112,
+    "tax": 0,
     "adjustedIncome": 8000
    },
    "worksheet": [
-    "NJ exemption 1000; Table A on 8000"
+    "NJ income 9000 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -20007,12 +20007,12 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "tax": 126,
+    "tax": 0,
     "adjustedIncome": 9000
    },
    "worksheet": [
     "Subtract taxable Social Security 20000",
-    "NJ exemption 1000; Table A on 9000"
+    "NJ income 10000 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -20219,7 +20219,7 @@
     "adjustedIncome": 0
    },
    "worksheet": [
-    "NJ exemption 1000; Table B on 0"
+    "NJ income 0 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -20230,11 +20230,11 @@
     "income": 9000
    },
    "expected": {
-    "tax": 112,
+    "tax": 0,
     "adjustedIncome": 8000
    },
    "worksheet": [
-    "NJ exemption 1000; Table B on 8000"
+    "NJ income 9000 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -20245,11 +20245,11 @@
     "income": 15000
    },
    "expected": {
-    "tax": 196,
+    "tax": 0,
     "adjustedIncome": 14000
    },
    "worksheet": [
-    "NJ exemption 1000; Table B on 14000"
+    "NJ income 15000 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -20276,12 +20276,12 @@
     "taxableSocialSecurityBenefits": 20000
    },
    "expected": {
-    "tax": 126,
+    "tax": 0,
     "adjustedIncome": 9000
    },
    "worksheet": [
     "Subtract taxable Social Security 20000",
-    "NJ exemption 1000; Table B on 9000"
+    "NJ income 10000 at or below the filing threshold: no tax"
    ]
   },
   {
@@ -28861,12 +28861,12 @@
     "taxableRetirementDistributions": 40000
    },
    "expected": {
-    "tax": 1568,
-    "adjustedIncome": 29660
+    "tax": 1438,
+    "adjustedIncome": 27340
    },
    "worksheet": [
     "Exclude retirement 0",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 29660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 27340"
    ]
   },
   {
@@ -28878,12 +28878,12 @@
     "taxableRetirementDistributions": 40000
    },
    "expected": {
-    "tax": 3800,
-    "adjustedIncome": 69660
+    "tax": 3670,
+    "adjustedIncome": 67340
    },
    "worksheet": [
     "Exclude retirement 0",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 69660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 67340"
    ]
   },
   {
@@ -28895,12 +28895,12 @@
     "taxableRetirementDistributions": 40000
    },
    "expected": {
-    "tax": 7427,
-    "adjustedIncome": 134660
+    "tax": 7297,
+    "adjustedIncome": 132340
    },
    "worksheet": [
     "Exclude retirement 0",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 134660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 132340"
    ]
   },
   {
@@ -28912,12 +28912,12 @@
     "taxableRetirementDistributions": 40000
    },
    "expected": {
-    "tax": 12449,
-    "adjustedIncome": 224660
+    "tax": 12319,
+    "adjustedIncome": 222340
    },
    "worksheet": [
     "Exclude retirement 0",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 224660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 222340"
    ]
   },
   {
@@ -28929,12 +28929,12 @@
     "taxableRetirementDistributions": 40000
    },
    "expected": {
-    "tax": 32537,
-    "adjustedIncome": 584660
+    "tax": 32407,
+    "adjustedIncome": 582340
    },
    "worksheet": [
     "Exclude retirement 0",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 584660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 582340"
    ]
   },
   {
@@ -28946,12 +28946,12 @@
     "taxableRetirementDistributions": 40000
    },
    "expected": {
-    "tax": 82757,
-    "adjustedIncome": 1484660
+    "tax": 82627,
+    "adjustedIncome": 1482340
    },
    "worksheet": [
     "Exclude retirement 0",
-    "KS standard deduction plus exemption = 15340; K-40ES schedule on 1484660"
+    "KS standard deduction plus exemption = 17660; K-40ES schedule on 1482340"
    ]
   },
   {

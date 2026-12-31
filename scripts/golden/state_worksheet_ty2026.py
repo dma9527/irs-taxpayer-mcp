@@ -231,7 +231,8 @@ def work(state, status, income, agi=None):
         lines.append(f"MN standard deduction {deduction}; {status} brackets on {taxable}")
         return schedule_tax(taxable, MN[status]), taxable, lines
     if state == "KS":
-        deduction = by_status(status, 3605, 8240, head=6180, separate=4120) + by_status(status, 9160, 18320)
+        # 2026 KS booklet (ip26): head of household also takes an additional $2,320 exemption.
+        deduction = by_status(status, 3605, 8240, head=6180, separate=4120) + by_status(status, 9160, 18320, head=9160 + 2320)
         taxable = max(0, income - deduction)
         lines.append(f"KS standard deduction plus exemption = {deduction}; K-40ES schedule on {taxable}")
         return schedule_tax(taxable, KS[status]), taxable, lines
@@ -293,6 +294,10 @@ def work(state, status, income, agi=None):
     if state == "NJ":
         deduction = 1000 * persons(status)
         taxable = max(0, income - deduction)
+        # NJ Division of Taxation: income of $10,000 or less (single, MFS) or $20,000 or less (joint, HoH) pays no tax.
+        if income <= by_status(status, 10000, 20000, head=20000):
+            lines.append(f"NJ income {income} at or below the filing threshold: no tax")
+            return 0, taxable, lines
         lines.append(f"NJ exemption {deduction}; Table {'B' if status in (J, H) else 'A'} on {taxable}")
         return schedule_tax(taxable, NJ[status]), taxable, lines
     raise KeyError(state)

@@ -369,7 +369,7 @@ describe("TY2026 state profiles", () => {
       expect(low?.tax).toBe(0);
       expect(low?.refundableCredits).toBe(180);
       // States without a modeled EIC report none.
-      expect(calculateStateTax({ stateCode: "IL", taxYear: 2026, incomeBeforeDeductions: 15000, federalEarnedIncomeCredit: 600 })?.refundableCredits).toBe(0);
+      expect(calculateStateTax({ stateCode: "GA", taxYear: 2026, incomeBeforeDeductions: 15000, federalEarnedIncomeCredit: 600 })?.refundableCredits).toBe(0);
     });
 
     it("adds state additions to NYAGI before the recapture and deductions", () => {
@@ -496,6 +496,45 @@ describe("TY2026 age 65, blindness, and dependent exemptions", () => {
     expect(separate(25000)).toBe(679);
   });
 
+  it.each([
+    // NJEITC 40% (2026 NJ-1040 line 58): 15,000 - 1,000 = 14,000 x 1.4% = 196; credit 240.
+    ["NJ", 15000, 196, 240],
+    // VA refundable credit 20% for 2025 and 2026 (760 Schedule ADJ line 16b): 15,000 - 8,750 - 930 = 5,320 -> 136; credit 120.
+    ["VA", 15000, 136, 120],
+    // IL 20% for taxable years beginning on or after 2023 (35 ILCS 5/212): (15,000 - 2,925) x 4.95% = 597.71; credit 120.
+    ["IL", 15000, 598, 120],
+  ] as const)("adds the %s refundable earned income credit", (stateCode, income, expectedTax, expectedCredit) => {
+    const result = calculateStateTax({ stateCode, taxYear: 2026, incomeBeforeDeductions: income, filingStatus: "single", federalEarnedIncomeCredit: 600 });
+    expect(result?.tax).toBe(expectedTax);
+    expect(result?.refundableCredits).toBe(expectedCredit);
+  });
+
+  it.each([
+    // NJ Division of Taxation: income of $10,000 or less (single, MFS) or $20,000 or less (joint, HoH) pays no tax.
+    ["single", 10000, 0],
+    ["single", 10001, 126],
+    ["married_filing_separately", 10000, 0],
+    ["married_filing_jointly", 20000, 0],
+    ["head_of_household", 20000, 0],
+    // 20,001 - 1,000 on Table B for HoH: 19,001 x 1.4% = 266.01.
+    ["head_of_household", 20001, 266],
+  ] as const)("applies the New Jersey no-tax threshold: %s %i owes %i", (filingStatus, income, expected) => {
+    expect(calculateStateTax({ stateCode: "NJ", taxYear: 2026, incomeBeforeDeductions: income, filingStatus })?.tax).toBe(expected);
+  });
+
+  it.each([
+    // KS 2026 worksheet: standard deduction 4,455 for one box (single). 75,000 - 4,455 - 9,160 = 61,385; 1,196 + 5.58% x 38,385.
+    ["single", 75000, { age65Count: 1 }, 3338],
+    // Joint with two boxes: 9,640. 120,000 - 9,640 - 18,320 = 92,040; 2,392 + 5.58% x 46,040.
+    ["married_filing_jointly", 120000, { age65Count: 1, blindCount: 1 }, 4961],
+    // HoH one box: 7,030. 100,000 - 7,030 - 9,160 - 2,320 = 81,490; 1,196 + 5.58% x 58,490.
+    ["head_of_household", 100000, { blindCount: 1 }, 4460],
+    // MFS one box: 4,820. 60,000 - 4,820 - 9,160 = 46,020; 1,196 + 5.58% x 23,020.
+    ["married_filing_separately", 60000, { age65Count: 1 }, 2481],
+  ] as const)("applies the Kansas 65 or blind standard deduction: %s %i with %o owes %i", (filingStatus, income, counts, expected) => {
+    expect(calculateStateTax({ stateCode: "KS", taxYear: 2026, incomeBeforeDeductions: income, filingStatus, ...counts })?.tax).toBe(expected);
+  });
+
   it("fails closed for Minnesota dependents above the unindexed exemption reduction threshold", () => {
     expect(() => tax("MN", "single", 200000, { dependents: 1 })).toThrow("Minnesota");
     expect(tax("MN", "single", 194650, { dependents: 1 })).toBeGreaterThan(0);
@@ -516,8 +555,8 @@ describe("TY2026 head of household and married filing separately", () => {
     ["CA", 100000, 2449],
     // MN HoH on 77,000: 5.35% x 41,010 + 6.80% x 35,990.
     ["MN", 100000, 4641],
-    // KS: 100,000 - 6,180 - 9,160 = 84,660; 1,196 + 5.58% x 61,660.
-    ["KS", 100000, 4637],
+    // KS 2026 booklet: HoH also gets an additional $2,320 exemption. 100,000 - 6,180 - 9,160 - 2,320 = 82,340; 1,196 + 5.58% x 59,340.
+    ["KS", 100000, 4507],
     // NE: 100,000 - 12,950 = 87,050; 2,198.88 + 4.55% x 27,890 - 176.
     ["NE", 100000, 3292],
     // NJ Table B on 99,000: 99,000 x 5.525% - 2,775.

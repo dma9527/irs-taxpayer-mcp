@@ -9,6 +9,17 @@ All notable changes to irs-taxpayer-mcp.
 - Pennsylvania Working Pennsylvanians Tax Credit: 10% of the federal EITC, refundable (PA-40 preparation guide DFO-02), reported in `refundableCredits` and subtracted from the plan's state balance.
 - Ohio $50 senior citizen credit per return (ORC 5747.055(F)) when anyone is 65 or older and income less exemptions is under $100,000.
 - Indiana $500 additional exemption for each person 65 or older with federal AGI under $40,000 ($20,000 married filing separately).
+- Refundable earned income credits for TY2026 New Jersey (40%, 2026 NJ-1040 line 58), Virginia (20% for taxable years 2025 and 2026, 760 Schedule ADJ), and Illinois (20%, 35 ILCS 5/212 for taxable years from 2023; HB4680's 30% for 2026 was not enacted).
+- Kansas 65 or blind standard deduction increase ($850 per box single and head of household, $700 married; 2026 booklet worksheet).
+
+### Fixed
+
+- Kansas head of household returns were missing the additional $2,320 exemption (2026 booklet, HB 2231). A $100,000 HoH return now owes $4,507 instead of $4,637.
+- New Jersey charged tax below its filing threshold. Income of $10,000 or less ($20,000 joint and head of household) now owes no tax, as the Division of Taxation states.
+
+### Changed
+
+- Year check of every source added since 1.6.0 work began: constants now cite 2026 documents or statutes without an end year. Indiana moved from a January 2023 bulletin to the 2026 IT-40PNR booklet, Kansas to the 2026 booklet (ip26), the NY earned income credit to the DTF page updated September 24, 2026, Illinois age and blind exemptions to 35 ILCS 5/204, and the Pennsylvania credit to the Act summary that makes it effective from tax year 2025. The NY household credit tables still come from the 2025 IT-201-I (statutory, not indexed) and are on the January check list.
 
 ## [1.6.0] - 2026-12-30
 

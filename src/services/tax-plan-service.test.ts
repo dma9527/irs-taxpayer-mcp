@@ -267,8 +267,8 @@ describe("buildTaxPlan state warnings for unmodeled personal facts", () => {
   });
 
   it("warns about a state earned income credit only where the profile does not model one", () => {
-    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 15000 }, stateCode: "IL" };
-    expect(buildTaxPlan(facts, OPTIONS).plan.warnings.join(" ")).toMatch(/Illinois earned income credit, if any, is not included/);
+    const facts: TaxpayerFacts = { taxYear: 2026, filingStatus: "single", income: { w2: 15000 }, stateCode: "GA" };
+    expect(buildTaxPlan(facts, OPTIONS).plan.warnings.join(" ")).toMatch(/Georgia earned income credit, if any, is not included/);
     expect(buildTaxPlan({ ...facts, stateCode: "NY" }, OPTIONS).plan.warnings.join(" ")).not.toMatch(/earned income credit, if any/);
   });
 });

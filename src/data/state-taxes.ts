@@ -75,6 +75,8 @@ export interface StateInfo {
     blind: number;
     source: string;
     kind?: "credit";
+    /** Joint-return amounts when they differ from the single amounts. */
+    married?: { age65: number; blind: number };
     /** Extra exemption per person 65 or older when federal AGI is under the limit (Indiana). */
     age65LowIncomeExtra?: { amount: number; agiBelow: number; agiBelowSeparate: number };
     /** Nonrefundable credit per return when anyone is 65 or older and income less exemptions is under the limit (Ohio). */
@@ -88,6 +90,8 @@ export interface StateInfo {
   dependentCredit?: number;
   /** Dependents above this AGI are not modeled (an exemption reduction), so the calculation fails closed. */
   dependentExemptionIncomeLimit?: { single: number; married: number };
+  /** No tax when state income is at or below this amount (New Jersey filing threshold). */
+  noTaxAtOrBelowIncome?: { single: number; married: number };
   /** A dependent rule the profile leaves out; the planner warns about it. */
   unmodeledDependentRule?: string;
   /** The state has its own alternative minimum tax; an ISO exercise spread fails closed. Value names the form. */
@@ -152,6 +156,8 @@ export interface FilingStatusOverride {
   taxBenefitRecapture?: { flatRate: number; worksheets: RecaptureWorksheet[] };
   maxModeledIncome?: number;
   dependentExemptionIncomeLimit?: number;
+  ageBlindPerPerson?: number;
+  noTaxAtOrBelowIncome?: number;
   /** Income at or below this is not modeled for the status, so the calculation fails closed. */
   minModeledIncome?: number;
 }
@@ -571,7 +577,8 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         exemptionIncomeLimit: { single: 250000, married: 500000 },
         notes: "Age 65 and blind exemptions ($1,000 each) apply when the caller passes the counts. Dependent exemptions and Illinois subtractions such as retirement income are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "excluded", sources: ["https://tax.illinois.gov/individuals/pension.html"] },
-        ageBlindExemption: { age65: 1000, blind: 1000, source: "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf (lines 10b and 10c)" },
+        ageBlindExemption: { age65: 1000, blind: 1000, source: "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=003500050K204 (35 ILCS 5/204(d)); IL-1040 lines 10b and 10c" },
+        earnedIncomeCredit: { rate: 0.2, lessIncomeTieredCredit: false, source: "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=003500050K212 (20% for taxable years beginning on or after January 1, 2023)" },
         isoExerciseSpreadTreatment: { treatment: "federal", source: "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-m-instr.pdf (base income starts from federal AGI; no stock option addition)" },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
@@ -584,7 +591,7 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         notes: "PA taxes eight income classes without federal adjustments; local earned income taxes and Tax Forgiveness are not modeled. The Working Pennsylvanians Tax Credit (10% of the federal EITC) is reported in refundableCredits when the federal credit is passed. Retirement distributions are treated as paid after retiring under the plan; early distributions return an error",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "excluded_unless_early", sources: ["https://pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf"] },
         isoExerciseSpreadTreatment: { treatment: "compensation_at_exercise", source: "https://pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/papersonalincometaxguide/documents/pitguide_grosscompensation.pdf" },
-        earnedIncomeCredit: { rate: 0.1, lessIncomeTieredCredit: false, source: "https://pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/dfo-02.pdf (Working Pennsylvanians Tax Credit)" },
+        earnedIncomeCredit: { rate: 0.1, lessIncomeTieredCredit: false, source: "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/taxlawpoliciesbulletinsnotices/taxsummaries/documents/2025_tax_summary_nov.pdf (10% of the federal credit, effective beginning in tax year 2025, no end year); DFO-02" },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
     ),
@@ -614,7 +621,7 @@ export const STATE_TAX_CALCULATION_DATA: Record<
     IN: createCalculationProfile(
       "IN",
       2026,
-      "Indiana DOR 2026 rate 2.95% (IC 6-3-2-1) and $1,000 personal exemption per spouse (IC 6-3-1-3.5)",
+      "Indiana DOR 2026 rate 2.95% (IC 6-3-2-1); 2026 IT-40PNR booklet Schedule D: $1,000 per person and per dependent, $1,000 for age 65 and for blindness, $500 more for age 65 below $40,000 AGI",
       {
         topRate: 0.0295,
         personalExemption: { single: 1000, married: 2000 },
@@ -622,7 +629,7 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         ageBlindExemption: {
           age65: 1000,
           blind: 1000,
-          source: "https://www.in.gov/dor/files/ib26.pdf (Exemptions)",
+          source: "https://forms.in.gov/Download.aspx?id=17337 (2026 IT-40PNR booklet, Schedule D lines 1 to 5)",
           age65LowIncomeExtra: { amount: 500, agiBelow: 40000, agiBelowSeparate: 20000 },
         },
         unmodeledDependentRule: "the Indiana $1,500 exemption for certain dependent children",
@@ -702,7 +709,8 @@ export const STATE_TAX_CALCULATION_DATA: Record<
           unmodeledAgeRule: "the Virginia age deduction (up to $12,000)",
         },
         dependentExemption: 930,
-        notes: "Virginia subtractions, the age deduction (up to $12,000), and the low-income credit are not modeled. The $930 dependent exemption and the $800 age 65 and blind exemptions apply when the caller passes the counts",
+        earnedIncomeCredit: { rate: 0.2, lessIncomeTieredCredit: false, source: "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf (refundable 20% for taxable years 2025 and 2026, Schedule ADJ line 16b)" },
+        notes: "Virginia subtractions, the age deduction (up to $12,000), and the nonrefundable low-income credit option are not modeled; the refundable 20% earned income credit is used, which never exceeds the better option. The $930 dependent exemption and the $800 age 65 and blind exemptions apply when the caller passes the counts",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "taxed", sources: ["https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-322.02/", "https://tax.virginia.gov/news/virginia-taxes-and-your-retirement"] },
         filingStatusOverrides: { head_of_household: {}, married_filing_separately: {} },
       },
@@ -731,7 +739,7 @@ export const STATE_TAX_CALCULATION_DATA: Record<
     KS: createCalculationProfile(
       "KS",
       2026,
-      "Kansas DOR 2026 Form K-40ES: rate schedules and standard deduction ($3,605 / $8,240); K.S.A. 79-32,121 personal exemption ($9,160 / $18,320) per Notice 24-08",
+      "Kansas DOR 2026 Form K-40ES rate schedules; 2026 Individual Income Tax Instruction Booklet (ip26, Rev. 9-2-26): standard deduction ($3,605 / $8,240), exemptions ($9,160 / $18,320, HoH additional $2,320), $2,320 per dependent",
       {
         taxType: "graduated",
         topRate: 0.0558,
@@ -740,9 +748,18 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         standardDeduction: { single: 3605, married: 8240 },
         personalExemption: { single: 9160, married: 18320 },
         dependentExemption: 2320,
-        notes: "Head of household ($6,180) and married filing separately ($4,120) use their own standard deductions; the $2,320 dependent exemption applies when the caller passes the count. Kansas credits are not modeled. Retirement benefits specifically exempt from Kansas tax (KPERS, federal civil service, military) are not modeled",
+        ageBlindExemption: {
+          age65: 850,
+          blind: 850,
+          married: { age65: 700, blind: 700 },
+          source: "https://www.ksrevenue.gov/pdf/ip26.pdf (2026 worksheet: standard deduction for people 65 or older and/or blind)",
+        },
+        notes: "Head of household ($6,180 and an additional $2,320 exemption) and married filing separately ($4,120) use their own standard deductions; the $2,320 dependent exemption and the 65 or blind standard deduction increase ($850 single and HoH, $700 married, per box) apply when the caller passes the counts. Kansas credits are not modeled. Retirement benefits specifically exempt from Kansas tax (KPERS, federal civil service, military) are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "taxed", sources: ["https://www.ksrevenue.gov/taxnotices/notice24-08.pdf", "https://ksrevenue.gov/pdf/schs25.pdf"] },
-        filingStatusOverrides: { head_of_household: { standardDeduction: 6180 }, married_filing_separately: { standardDeduction: 4120 } },
+        filingStatusOverrides: {
+          head_of_household: { standardDeduction: 6180, personalExemption: 11480 },
+          married_filing_separately: { standardDeduction: 4120, ageBlindPerPerson: 700 },
+        },
       },
     ),
     ND: createCalculationProfile(
@@ -821,7 +838,9 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         isoExerciseSpreadTreatment: { treatment: "federal", source: "N.J.A.C. 18:35-5.3: stock options are reported in the same year and manner as in federal AGI" },
         ageBlindExemption: { age65: 1000, blind: 1000, source: "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf (2026 NJ-1040 lines 7 and 8)" },
         dependentExemption: 1500,
-        filingStatusOverrides: { head_of_household: { brackets: NJ_TABLE_B }, married_filing_separately: {} },
+        earnedIncomeCredit: { rate: 0.4, lessIncomeTieredCredit: false, source: "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf (2026 NJ-1040 line 58)" },
+        noTaxAtOrBelowIncome: { single: 10000, married: 20000 },
+        filingStatusOverrides: { head_of_household: { brackets: NJ_TABLE_B, noTaxAtOrBelowIncome: 20000 }, married_filing_separately: {} },
       },
     ),
     NY: createCalculationProfile(
@@ -833,7 +852,7 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         marriedBrackets: NY_2026_JOINT,
         standardDeduction: { single: 8000, married: 16050 },
         dependentExemption: 1000,
-        earnedIncomeCredit: { rate: 0.3, lessIncomeTieredCredit: true, source: "https://www.tax.ny.gov/pdf/2025/inc/it215_2025_fill_in.pdf (lines 10 to 16)" },
+        earnedIncomeCredit: { rate: 0.3, lessIncomeTieredCredit: true, source: "https://www.tax.ny.gov/pit/credits/earned_income_credit.htm (updated September 24, 2026: 30% of the federal credit, reduced by the household credit, refundable)" },
         incomeTieredCredit: { single: NY_HOUSEHOLD_CREDIT_SINGLE, married: NY_HOUSEHOLD_CREDIT_TABLE_2 },
         // IT-2105-I (2026) tax computation worksheets 1 to 16.
         taxBenefitRecapture: {
@@ -843,7 +862,7 @@ export const STATE_TAX_CALCULATION_DATA: Record<
           worksheets: { single: NY_RECAPTURE_SINGLE, married: NY_RECAPTURE_JOINT },
           allIncomeAgi: 25000000,
         },
-        notes: "New York State tax only; New York City and Yonkers taxes are not modeled. Above $107,650 NYAGI the tax benefit recapture worksheets apply. The rate schedule is used below $65,000, where IT-201 uses the Tax Table, so results can differ by a few dollars. Dependent exemptions ($1,000 each) and the household credit column for household size apply when the caller passes a dependent count (the planner does; estimate_state_tax assumes none, which understates the credit and overstates tax). Filers who can be claimed as a dependent get a credit they cannot take. NYAGI is federal AGI less taxable Social Security; NY additions such as 414(h) contributions and other states' municipal bond interest are not added. The dependent filer standard deduction, itemized deductions, the pension and annuity exclusion, and the New York City earned income credit are not modeled. The NYS earned income credit (30% of the federal credit, IT-215) is reported in refundableCredits when the federal credit is passed",
+        notes: "New York State tax only; New York City and Yonkers taxes are not modeled. Above $107,650 NYAGI the tax benefit recapture worksheets apply. The rate schedule is used below $65,000, where IT-201 uses the Tax Table, so results can differ by a few dollars. Dependent exemptions ($1,000 each) and the household credit column for household size apply when the caller passes a dependent count (the planner does; estimate_state_tax assumes none, which understates the credit and overstates tax). Filers who can be claimed as a dependent get a credit they cannot take. The household credit amounts come from the 2025 IT-201-I tables (Tax Law 606(b) amounts are not indexed); confirm against the 2026 IT-201-I. NYAGI is federal AGI less taxable Social Security; NY additions such as 414(h) contributions and other states' municipal bond interest are not added. The dependent filer standard deduction, itemized deductions, the pension and annuity exclusion, and the New York City earned income credit are not modeled. The NYS earned income credit (30% of the federal credit, IT-215) is reported in refundableCredits when the federal credit is passed",
         federalIncomeTreatment: { socialSecurity: "excluded", sources: ["https://www.tax.ny.gov/pdf/2025/inc/it201_2025_fill_in.pdf"] },
         filingStatusOverrides: {
           head_of_household: {

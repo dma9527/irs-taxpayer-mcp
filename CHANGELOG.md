@@ -14,6 +14,8 @@ All notable changes to irs-taxpayer-mcp.
 - Minnesota aged or blind standard deduction ($2,000 per box single and HoH, $1,600 married) and Nebraska ($2,050 single and HoH, $1,700 married; 2026 booklet chart).
 - Michigan $5,900 exemption for each dependent (2026 Form 446).
 - Virginia age deduction: $12,000 per person 65 or older, reduced by AGI less taxable Social Security above $50,000 ($75,000 married). It excludes the earned income credits, so the calculation keeps whichever gives the lower net result; married filing separately with age 65 returns an error.
+- Mississippi $1,500 exemption for each dependent and each 65 or blind box (Miss. Code 27-7-21; amounts read from the 2025 Form 80-100 instructions, Rev. 12/25, because they are statutory and not indexed; on the January check list against the 2026 instructions).
+- Illinois dependent exemption equal to the $2,925 basic amount (35 ILCS 5/204(c)), inside the same $250,000 / $500,000 income limit. The planner warns that the Illinois Child Tax Credit (40% of the Illinois EITC with a dependent child under 12, Publication 132) is not included, because it needs child ages.
 
 ### Fixed
 

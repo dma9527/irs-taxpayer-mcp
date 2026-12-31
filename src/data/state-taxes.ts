@@ -580,7 +580,9 @@ export const STATE_TAX_CALCULATION_DATA: Record<
       {
         personalExemption: { single: 2925, married: 5850 },
         exemptionIncomeLimit: { single: 250000, married: 500000 },
-        notes: "Age 65 and blind exemptions ($1,000 each) apply when the caller passes the counts. Dependent exemptions and Illinois subtractions such as retirement income are not modeled",
+        dependentExemption: 2925,
+        unmodeledDependentRule: "Illinois Child Tax Credit (40% of the Illinois EITC when a dependent child is under 12 at year end, Publication 132 for tax year 2025)",
+        notes: "Age 65 and blind exemptions ($1,000 each) and the dependent exemption (equal to the $2,925 basic amount, 35 ILCS 5/204(c)) apply when the caller passes the counts, inside the same $250,000 / $500,000 income limit. The Illinois Child Tax Credit needs child ages and is not modeled. Illinois subtractions such as retirement income are not modeled",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "excluded", sources: ["https://tax.illinois.gov/individuals/pension.html"] },
         ageBlindExemption: { age65: 1000, blind: 1000, source: "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=003500050K204 (35 ILCS 5/204(d)); IL-1040 lines 10b and 10c" },
         earnedIncomeCredit: { rate: 0.2, lessIncomeTieredCredit: false, source: "https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=003500050K212 (20% for taxable years beginning on or after January 1, 2023)" },
@@ -805,7 +807,10 @@ export const STATE_TAX_CALCULATION_DATA: Record<
         thresholdTax: { threshold: 10000, baseTax: 0 },
         standardDeduction: { single: 2300, married: 4600 },
         personalExemption: { single: 6000, married: 12000 },
-        notes: "Head of family uses the $8,000 exemption and $3,400 standard deduction; dependent, age 65, and blind exemptions are not modeled; a combined return with two working spouses calculates each spouse separately and can owe less; itemized deductions are not modeled. Normal retirement distributions are excluded; early distributions return an error",
+        // MS DOR Form 80-100 instructions (Rev. 12/25), lines 9 and 10; Miss. Code 27-7-21 amounts are not indexed.
+        dependentExemption: 1500,
+        ageBlindExemption: { age65: 1500, blind: 1500, source: "MS DOR 2025 Form 80-100 instructions (Rev. 12/25), Additional Exemptions chart and lines 9 to 10; unindexed statutory amounts, confirm against the 2026 instructions" },
+        notes: "Head of family uses the $8,000 exemption and $3,400 standard deduction; the $1,500 exemption for each dependent and each age 65 or blind box applies when the caller passes the counts (2025 instructions, unindexed statutory amounts; confirm against the 2026 instructions); a combined return with two working spouses calculates each spouse separately and can owe less; itemized deductions are not modeled. Normal retirement distributions are excluded; early distributions return an error",
         federalIncomeTreatment: { socialSecurity: "excluded", retirementDistributions: "excluded_unless_early", sources: ["https://dor.ms.gov/sites/default/files/individual/Individual%20Income%20Checklist.pdf"] },
         filingStatusOverrides: { head_of_household: { standardDeduction: 3400, personalExemption: 8000 }, married_filing_separately: {} },
       },

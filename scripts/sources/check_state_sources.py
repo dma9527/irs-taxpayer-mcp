@@ -18,10 +18,17 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML,
 
 def fetch(url, path, layout=False):
     """Return the page text, or None when the site refuses the request (HTTP error or bot challenge)."""
-    status = subprocess.run(["curl", "-sSL", "-A", UA, "--max-time", "90", "-o", path, "-w", "%{http_code}", url],
-                            check=True, capture_output=True, text=True).stdout
-    if status != "200":
-        return None
+    if url.startswith("file://"):
+        # Copies of sites that block automated requests, saved by hand under .kiro/scratch (gitignored).
+        local = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", url[len("file://"):])
+        if not os.path.exists(local):
+            return None
+        subprocess.run(["cp", local, path], check=True)
+    else:
+        status = subprocess.run(["curl", "-sSL", "-A", UA, "--max-time", "90", "-o", path, "-w", "%{http_code}", url],
+                                check=True, capture_output=True, text=True).stdout
+        if status != "200":
+            return None
     with open(path, "rb") as handle:
         head = handle.read(5)
     if head.startswith(b"%PDF"):
@@ -94,7 +101,10 @@ SOURCES = {
     "IL-EITC": ("https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=003500050K212",
            ["20% of the federal tax credit for each taxable year beginning on or after January 1, 2023"]),
     "IL-age-blind-statute": ("https://www.ilga.gov/legislation/ilcs/fulltext.asp?DocName=003500050K204",
-           ["An additional exemption of $1,000 for the taxpayer if he or she has attained the age of 65", "An additional exemption of $1,000 for the taxpayer if he or she is blind"]),
+           ["An additional exemption of $1,000 for the taxpayer if he or she has attained the age of 65", "An additional exemption of $1,000 for the taxpayer if he or she is blind",
+            "an additional exemption equal to the basic amount for each exemption in excess of one allowable to such individual taxpayer"]),
+    "IL-pub-132-2025": ("file://.kiro/scratch/il/pub-132.pdf",
+           ["equal to 40% of the Illinois EITC", "under the age of 12 years old as of December 31, 2025", "20% of the federal EITC"]),
     "NY-EIC-current": ("https://www.tax.ny.gov/pit/credits/earned_income_credit.htm",
            ["The credit is generally equal to 30% of your allowable federal earned income credit, reduced by the amount of any household credit", "full-year residents—fully refundable"]),
     "PA-WPTC-years": ("https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/taxlawpoliciesbulletinsnotices/taxsummaries/documents/2025_tax_summary_nov.pdf",
@@ -115,6 +125,10 @@ SOURCES = {
             "reduced by $1 for every $1 that the taxpayer's adjusted federal adjusted gross income exceeds $50,000 for single taxpayers or $75,000 for married taxpayers"]),
     "VA-age-vs-EITC": ("https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
            ["A taxpayer who claims an age deduction may NOT claim a disability income subtraction, Credit for Low-Income Individuals, Virginia Earned Income Credit, or Refundable Virginia Earned Income Credit"]),
+    "MS-80-100-2025": ("file://.kiro/scratch/ms/80100251.pdf",
+           ["2025 Form 80-100", "Married – Filing Joint or Combined Return $12,000 $4,600", "Married – Filing Separate Returns $6,000 $2,300",
+            "Head of Family $8,000* $3,400 Single $6,000 $2,300", "Each dependent, other than yourself or spouse … $1,500",
+            "Age 65 or over, taxpayer or spouse only", "Multiply line 9 by $1,500"]),
     "NY": ("https://www.tax.ny.gov/pdf/current_forms/it/it2105i.pdf",
            ["IT-2105-I (2026)", "$107,650 or less", "16,050", "11,200", "586 plus 5.40%", "4,191 plus 5.90%", "1,174 plus 5.40%",
             "8,391 plus 5.90%", "879 plus 5.40%", "5,564 plus 5.90%", "2,509,714 plus 10.9%", "2,477,939 plus 10.9%", "2,493,894 plus 10.9%"]),

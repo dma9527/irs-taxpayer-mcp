@@ -442,6 +442,11 @@ describe("TY2026 age 65, blindness, and dependent exemptions", () => {
     ["IL", "single", 60000, { age65Count: 1, blindCount: 1 }, 2726],
     // Federal AGI above $250,000: no exemption allowance at all (IL-1040 Income Exceptions).
     ["IL", "single", 300000, { age65Count: 1 }, 14850],
+    // 35 ILCS 5/204(c): each dependent adds the $2,925 basic amount. (60,000 - 2,925 - 2,925) x 4.95% = 2,680.43.
+    ["IL", "single", 60000, { dependents: 1 }, 2680],
+    // (100,000 - 5,850 - 5,850) x 4.95% = 4,370.85.
+    ["IL", "married_filing_jointly", 100000, { dependents: 2 }, 4371],
+    ["IL", "single", 300000, { dependents: 2 }, 14850],
   ] as const)("%s %s %i with %o owes %i", (stateCode, filingStatus, income, counts, expected) => {
     expect(tax(stateCode, filingStatus, income, counts)).toBe(expected);
   });
@@ -554,6 +559,17 @@ describe("TY2026 age 65, blindness, and dependent exemptions", () => {
     ["VA", "married_filing_jointly", 70000, { age65Count: 2 }, 1182],
   ] as const)("%s %s %i with %o owes %i (2026 age and dependent rules)", (stateCode, filingStatus, income, counts, expected) => {
     expect(tax(stateCode, filingStatus, income, counts)).toBe(expected);
+  });
+
+  it.each([
+    // MS 80-100 lines 9 and 10: $1,500 for each dependent and each age 65 or blind box. 60,000 - 2,300 - 6,000 - 3,000 = 48,700.
+    ["single", 60000, { dependents: 1, age65Count: 1 }, 1548],
+    // Head of family keeps $1,500 for its dependent: 40,000 - 3,400 - 8,000 - 1,500 = 27,100.
+    ["head_of_household", 40000, { dependents: 1 }, 684],
+    // Joint, both 65 and one blind: 80,000 - 4,600 - 12,000 - 4,500 = 58,900.
+    ["married_filing_jointly", 80000, { age65Count: 2, blindCount: 1 }, 1956],
+  ] as const)("applies the Mississippi additional exemptions: %s %i with %o owes %i", (filingStatus, income, counts, expected) => {
+    expect(calculateStateTax({ stateCode: "MS", taxYear: 2026, incomeBeforeDeductions: income, filingStatus, ...counts })?.tax).toBe(expected);
   });
 
   it("applies the NE head of household age amount", () => {
